@@ -34,13 +34,8 @@ const SOURCES: Record<SourceId, { icon: typeof Disc3; title: string; text: strin
 };
 const ORDER: SourceId[] = ['past', 'profile', 'upcoming', 'lineup'];
 
-// Une couleur de pochette par étape
-const COLORS = [
-  { color: 'var(--sl-ink)', fg: 'var(--sl-paper)' },
-  { color: 'var(--sl-wine)', fg: 'var(--sl-paper)' },
-  { color: 'var(--sl-forest)', fg: 'var(--sl-paper)' },
-  { color: 'var(--sl-gold)', fg: 'var(--sl-ink)' },
-];
+// Toutes les pochettes de la même couleur : l'étape se repère à son numéro, pas à sa teinte
+const SLEEVE = { color: 'var(--sl-ink)', fg: 'var(--sl-paper)' };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
@@ -240,7 +235,7 @@ export default function Index() {
       key: 'depart',
       title: 'Point de départ',
       summary: source ? SOURCES[source].title : 'À choisir',
-      ...COLORS[0],
+      ...SLEEVE,
       reachable: true,
       actions: items.length > 0 ? (
         <button className="sl-btn sl-btn-line sl-btn-sm" onClick={() => setStep(2)}>Ma playlist ({items.length}) <ArrowRight className="h-3 w-3" /></button>
@@ -281,7 +276,7 @@ export default function Index() {
       key: 'choix',
       title: source ? SOURCES[source].panel : 'Choisir',
       summary: items.length ? `${items.length} sélectionné${items.length > 1 ? 's' : ''}` : undefined,
-      ...COLORS[1],
+      ...SLEEVE,
       reachable: !!source,
       actions: <span className="hidden lg:inline-flex">{continueBtn}</span>,
       content: (
@@ -311,7 +306,7 @@ export default function Index() {
       key: 'playlist',
       title: 'Ma playlist',
       summary: plural(items.length, 'élément'),
-      ...COLORS[2],
+      ...SLEEVE,
       reachable: true,
       actions: <button className="sl-btn sl-btn-line sl-btn-sm" onClick={() => setStep(source ? 1 : 0)}><Plus className="h-3 w-3" /> Ajouter des concerts</button>,
       content: (
@@ -336,9 +331,9 @@ export default function Index() {
       key: 'resultat',
       title: 'Résultat',
       summary: result ? plural(result.tracks.length, 'titre') : 'À générer',
-      ...COLORS[3],
+      ...SLEEVE,
       reachable: !!result,
-      actions: <button className="sl-btn sl-btn-ink sl-btn-sm" onClick={restart}><RotateCcw className="h-3 w-3" /> Nouvelle playlist</button>,
+      actions: <button className="sl-btn sl-btn-line sl-btn-sm" onClick={restart}><RotateCcw className="h-3 w-3" /> Nouvelle playlist</button>,
       content: result && view ? (
         <div>
           <Result
