@@ -1,14 +1,17 @@
-// src/pages/Index.tsx — le Studio : choisir → ajuster → exporter, sur une seule page
+// src/pages/Index.tsx — le Studio, étape par étape : point de départ → choix → ma playlist → résultat.
+// Une seule étape ouverte à la fois ; les autres sont rangées comme des pochettes de vinyles empilées (voir StepStack).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { ArrowLeft, ArrowRight, CalendarClock, Disc3, Plus, RotateCcw, Tent, UserRound } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { FaceTitle, Frame, Steps } from '@/components/vinyl/Ui';
+import { Frame } from '@/components/vinyl/Ui';
 import SourcePast from '@/components/studio/SourcePast';
 import SourceFuture from '@/components/studio/SourceFuture';
 import Basket from '@/components/studio/Basket';
 import Result from '@/components/studio/Result';
+import StepStack, { type StackStep } from '@/components/studio/StepStack';
 import { useAuth } from '@/AuthContext';
 import { saveToHistory } from '@/lib/history';
 import { checkExportQuota, type ExportQuota } from '@/lib/subscription';
@@ -16,10 +19,30 @@ import { toStored, trackExportWithTracks } from '@/lib/playlists';
 import { loadStudio, saveStudio } from '@/lib/studioState';
 import {
   ItemReport, Profile, StudioItem, Track, Weight,
-  accessFor, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
+  LINEUP_MAX, accessFor, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
 } from '@/lib/engine';
 
 const EMPTY_PROFILE: Profile = { username: '', pastItems: [], futureItems: [], loading: false, loaded: false, partial: false };
+
+type SourceId = 'past' | 'profile' | 'upcoming' | 'lineup';
+
+const SOURCES: Record<SourceId, { icon: typeof Disc3; title: string; text: string; panel: string; tag: string }> = {
+  past: { icon: Disc3, title: 'Un concert passé', text: 'Un artiste, une tournée, une ville ou un festival passé (ex. Hellfest 2025) : on reprend la vraie setlist.', panel: 'Trouve tes concerts', tag: 'Setlist exacte' },
+  profile: { icon: UserRound, title: 'Mon profil Setlist.fm', text: 'Tous les concerts où tu es allé, et ceux où tu vas aller.', panel: 'Mon profil Setlist.fm', tag: 'Passés & à venir' },
+  upcoming: { icon: CalendarClock, title: 'Un concert à venir', text: 'Un groupe ou un artiste : la setlist la plus probable de sa tournée.', panel: 'Choisis l’artiste', tag: 'Setlist probable' },
+  lineup: { icon: Tent, title: 'Un festival à venir', text: 'Colle l’affiche : une playlist pour tout le festival, ou une par jour.', panel: 'Colle l’affiche', tag: `Jusqu’à ${LINEUP_MAX} groupes` },
+};
+const ORDER: SourceId[] = ['past', 'profile', 'upcoming', 'lineup'];
+
+// Une couleur de pochette par étape
+const COLORS = [
+  { color: 'var(--sl-ink)', fg: 'var(--sl-paper)' },
+  { color: 'var(--sl-wine)', fg: 'var(--sl-paper)' },
+  { color: 'var(--sl-forest)', fg: 'var(--sl-paper)' },
+  { color: 'var(--sl-gold)', fg: 'var(--sl-ink)' },
+];
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 function defaultName(items: StudioItem[]) {
   if (items.length === 1) return items[0].origin === 'past' ? `${items[0].artist} Live` : `${items[0].artist} — Setlive`;
@@ -30,7 +53,6 @@ export default function Index() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'future' ? 'future' : 'past';
 
   // Sélection et dernier résultat retrouvés après un passage par « Se connecter » (voir studioState.ts)
   const saved = useRef(loadStudio()).current;
@@ -47,18 +69,32 @@ export default function Index() {
   const [quota, setQuota] = useState<ExportQuota | null>(null);
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
 
+  // ----- étapes -----
+  // Lien « /?tab=future » (anciennes adresses festival, widget à partager) : on ouvre directement l'affiche à coller
+  const fromFestivalLink = params.get('tab') === 'future';
+  const backFromLogin = params.get('voir') === 'resultat';
+  const [source, setSource] = useState<SourceId | null>(fromFestivalLink ? 'lineup' : null);
+  const [step, setStep] = useState(() => (backFromLogin ? (saved.result ? 3 : 2) : fromFestivalLink ? 1 : 0));
+
   useEffect(() => { saveStudio({ items, name, topCount, preferLive, result }); }, [items, name, topCount, preferLive, result]);
 
-  // Retour de la page de connexion : on ramène le visiteur sur sa playlist
+  // Les paramètres d'adresse ne servent qu'à l'arrivée
   useEffect(() => {
-    if (params.get('voir') !== 'resultat') return;
-    const t = setTimeout(() => document.getElementById(result ? 'resultat' : 'playlist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    if (!fromFestivalLink && !backFromLogin) return;
     const next = new URLSearchParams(params);
     next.delete('voir');
+    next.delete('tab');
     setParams(next, { replace: true });
-    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // En changeant d'étape, on remonte en haut de la pile si on l'avait quittée (longues listes sur mobile)
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    const el = document.getElementById('studio');
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [step]);
 
   useEffect(() => {
     if (!user) { setQuota(null); return; }
@@ -72,7 +108,7 @@ export default function Index() {
     const fresh = list.filter((i) => (seen.has(i.uid) ? false : seen.add(i.uid)));
     if (!fresh.length) return;
     setItems((prev) => [...prev, ...fresh.filter((f) => !prev.some((p) => p.uid === f.uid))]);
-    if (fresh.length > 1) toast.success(`${fresh.length} éléments ajoutés`);
+    toast.success(fresh.length > 1 ? `${fresh.length} éléments ajoutés` : `${fresh[0].artist} ajouté à ta playlist`, { duration: 1800 });
   };
   const remove = (uid: string) => setItems((prev) => prev.filter((i) => i.uid !== uid));
   const setWeight = (uid: string, w: Weight) =>
@@ -85,6 +121,16 @@ export default function Index() {
       [next[i], next[j]] = [next[j], next[i]];
       return next;
     });
+
+  const pickSource = (id: SourceId) => { setSource(id); setStep(1); };
+
+  const restart = () => {
+    const prev = { items, name, result };
+    setItems([]); setName(''); setResult(null); setDay(null); setSource(null); setStep(0);
+    toast('Nouvelle playlist : on repart de zéro.', {
+      action: { label: 'Annuler', onClick: () => { setItems(prev.items); setName(prev.name); setResult(prev.result); setStep(prev.result ? 3 : 2); } },
+    });
+  };
 
   // ----- profil Setlist.fm -----
   const onLoadProfile = async (username: string) => {
@@ -121,7 +167,7 @@ export default function Index() {
         });
       }
       toast.success(`${tracks.length} morceaux prêts !`);
-      setTimeout(() => document.getElementById('resultat')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      setStep(3);
     } catch (e: any) {
       toast.error(e.message || 'Erreur de génération');
     } finally {
@@ -138,7 +184,7 @@ export default function Index() {
     ? { ...result, name: `${result.name} · ${activeDay}`, tracks: result.tracks.filter((t) => t.day === activeDay) }
     : result;
   const access = accessFor(user, quota, view?.tracks.length ?? 0);
-  const loginUrl = `/auth?next=${encodeURIComponent(`/?${tab === 'future' ? 'tab=future&' : ''}voir=resultat`)}`;
+  const loginUrl = `/auth?next=${encodeURIComponent('/?voir=resultat')}`;
   const unlock = () => navigate(user ? '/subscription' : loginUrl);
 
   // ----- export : « Copier » = connecté + quota (consomme 1 export) ; .txt/.csv = Premium -----
@@ -181,47 +227,122 @@ export default function Index() {
     : access.canCopy ? `${quota?.remaining ?? 0}/2 exports restants (année glissante). Le téléchargement .txt/.csv est réservé à Premium.`
     : 'Quota épuisé (2 exports par an en gratuit) : passe Premium pour voir et exporter toute la liste.';
 
-  return (
-    <div className="sl-page">
-      <Header />
-      <Frame
-        kicker="Concerts & festivals → playlists"
-        title="Studio"
-        hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-paper)]/70">Ton atelier à playlists : choisis des concerts, Setlive retrouve les titres joués, et tu les importes dans Spotify, Deezer ou Apple Music.</p>}
-      >
-        <Steps items={[
-          { title: 'Choisis', text: 'Un concert passé : on récupère sa vraie setlist (setlist.fm). Un concert à venir ou un festival : on reconstitue la setlist la plus probable.' },
-          { title: 'Ajuste', text: 'Réordonne, retire des artistes, donne un nom à ta playlist, puis lance la génération.' },
-          { title: 'Importe', text: 'Copie la liste et colle-la dans TuneMyMusic : elle arrive dans ton appli de streaming.' },
-        ]} />
-        <div className="grid grid-cols-1 gap-8 pb-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pb-0">
-          <div className="min-w-0">
-            <FaceTitle face="Face A" title="Choisir" />
-            <div className="sl-seg mb-5">
-              <button className={tab === 'past' ? 'on' : ''} onClick={() => setParams({})}>Concerts passés</button>
-              <button className={tab === 'future' ? 'on' : ''} onClick={() => setParams({ tab: 'future' })}>Concerts à venir</button>
-            </div>
-            <div className={tab === 'past' ? '' : 'hidden'}>
-              <SourcePast onAdd={add} onRemove={remove} has={has} profile={profile} onLoadProfile={onLoadProfile} />
-            </div>
-            <div className={tab === 'future' ? '' : 'hidden'}>
-              <SourceFuture onAdd={add} onRemove={remove} has={has} profile={profile} />
-            </div>
-          </div>
+  // ----- contenu des volets -----
+  const sourceProps = { onAdd: add, onRemove: remove, has, profile };
+  const continueBtn = (
+    <button className="sl-btn sl-btn-gold" onClick={() => setStep(2)} disabled={!items.length} data-testid="continue">
+      Continuer{items.length ? ` (${items.length})` : ''} <ArrowRight className="h-3.5 w-3.5" />
+    </button>
+  );
 
-          <div className="min-w-0 self-start lg:sticky lg:top-20">
-            <Basket
-              items={items} name={name} setName={setName}
-              topCount={topCount} setTopCount={setTopCount}
-              preferLive={preferLive} setPreferLive={setPreferLive}
-              onMove={move} onRemove={remove} onWeight={setWeight} onClear={() => setItems([])}
-              onGenerate={generate} busy={busy} progress={progress}
-            />
+  const steps: StackStep[] = [
+    {
+      key: 'depart',
+      title: 'Point de départ',
+      summary: source ? SOURCES[source].title : 'À choisir',
+      ...COLORS[0],
+      reachable: true,
+      actions: items.length > 0 ? (
+        <button className="sl-btn sl-btn-line sl-btn-sm" onClick={() => setStep(2)}>Ma playlist ({items.length}) <ArrowRight className="h-3 w-3" /></button>
+      ) : undefined,
+      content: (
+        <div className="mx-auto max-w-3xl">
+          <p className="mb-5 text-sm text-[var(--sl-muted)]">D’où vient ta playlist ? Tu pourras en ajouter d’autres ensuite et tout mélanger.</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {ORDER.map((id) => {
+              const s = SOURCES[id];
+              const Icon = s.icon;
+              const on = source === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => pickSource(id)}
+                  data-testid={`source-${id}`}
+                  aria-pressed={on}
+                  className={`group flex items-start gap-4 rounded-lg border-2 p-4 text-left transition-colors sm:p-5 ${on ? 'border-[var(--sl-gold)] bg-[var(--sl-paper-dim)]' : 'border-[var(--sl-groove)] bg-[var(--sl-paper)] hover:border-[var(--sl-gold)]'}`}
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sl-ink)] text-[var(--sl-gold-bright)] transition-transform group-hover:rotate-45">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="sl-display block text-2xl leading-none">{s.title}</span>
+                    <span className="mt-1.5 block text-xs leading-relaxed text-[var(--sl-muted)]">{s.text}</span>
+                    <span className="sl-mono mt-2 inline-block text-[10px] uppercase tracking-widest text-[var(--sl-gold)]">{s.tag}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
-
-        {result && view && (
+      ),
+    },
+    {
+      key: 'choix',
+      title: source ? SOURCES[source].panel : 'Choisir',
+      summary: items.length ? `${items.length} sélectionné${items.length > 1 ? 's' : ''}` : undefined,
+      ...COLORS[1],
+      reachable: !!source,
+      actions: <span className="hidden lg:inline-flex">{continueBtn}</span>,
+      content: (
+        <div className="mx-auto max-w-3xl">
+          <div className={source === 'past' ? '' : 'hidden'}>
+            <SourcePast {...sourceProps} mode="search" onLoadProfile={onLoadProfile} />
+          </div>
+          <div className={source === 'profile' ? '' : 'hidden'}>
+            <SourcePast {...sourceProps} mode="profile" onLoadProfile={onLoadProfile} />
+            <div className="mt-6"><SourceFuture {...sourceProps} mode="profile" /></div>
+          </div>
+          <div className={source === 'upcoming' ? '' : 'hidden'}>
+            <SourceFuture {...sourceProps} mode="one" />
+          </div>
+          <div className={source === 'lineup' ? '' : 'hidden'}>
+            {/* une affiche collée est un tout : on passe directement à « Ma playlist » */}
+            <SourceFuture {...sourceProps} mode="lineup" onAdd={(l) => { add(l); setStep(2); }} />
+          </div>
+          <div className="mt-8 hidden items-center justify-between gap-3 border-t border-[var(--sl-groove)] pt-5 lg:flex">
+            <button className="sl-btn sl-btn-line" onClick={() => setStep(0)}><ArrowLeft className="h-3.5 w-3.5" /> Autre point de départ</button>
+            {continueBtn}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'playlist',
+      title: 'Ma playlist',
+      summary: plural(items.length, 'élément'),
+      ...COLORS[2],
+      reachable: true,
+      actions: <button className="sl-btn sl-btn-line sl-btn-sm" onClick={() => setStep(source ? 1 : 0)}><Plus className="h-3 w-3" /> Ajouter des concerts</button>,
+      content: (
+        <div className="mx-auto max-w-3xl">
+          <Basket
+            bare
+            items={items} name={name} setName={setName}
+            topCount={topCount} setTopCount={setTopCount}
+            preferLive={preferLive} setPreferLive={setPreferLive}
+            onMove={move} onRemove={remove} onWeight={setWeight} onClear={() => setItems([])}
+            onGenerate={generate} busy={busy} progress={progress}
+          />
+          {!items.length && (
+            <div className="mt-4 text-center">
+              <button className="sl-btn sl-btn-gold" onClick={() => setStep(source ? 1 : 0)}><Plus className="h-3.5 w-3.5" /> Ajouter des concerts</button>
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'resultat',
+      title: 'Résultat',
+      summary: result ? plural(result.tracks.length, 'titre') : 'À générer',
+      ...COLORS[3],
+      reachable: !!result,
+      actions: <button className="sl-btn sl-btn-ink sl-btn-sm" onClick={restart}><RotateCcw className="h-3 w-3" /> Nouvelle playlist</button>,
+      content: result && view ? (
+        <div>
           <Result
+            bare
             name={view.name} tracks={view.tracks} report={result.report}
             days={resultDays.length > 1 ? resultDays.map((d) => ({ label: d, count: result.tracks.filter((t) => t.day === d).length })) : []}
             total={result.tracks.length} day={activeDay} onDay={setDay}
@@ -230,17 +351,41 @@ export default function Index() {
             onRemoveTrack={(t) => setResult((r) => (r ? { ...r, tracks: r.tracks.filter((x) => x !== t) } : r))}
             onExport={onExport}
           />
-        )}
+          <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-[var(--sl-groove)] pt-5">
+            <button className="sl-btn sl-btn-line" onClick={() => setStep(2)}><ArrowLeft className="h-3.5 w-3.5" /> Modifier la sélection</button>
+            <button className="sl-btn sl-btn-ink" onClick={restart}><RotateCcw className="h-3.5 w-3.5" /> Nouvelle playlist</button>
+          </div>
+        </div>
+      ) : null,
+    },
+  ];
+
+  return (
+    <div className="sl-page">
+      <Header />
+      <Frame
+        compact
+        kicker="Concerts & festivals → playlists"
+        title="Studio"
+        hero={<p className="mt-3 max-w-xl text-sm text-[var(--sl-paper)]/70">Choisis tes concerts, Setlive retrouve les titres joués, tu les envoies vers Spotify, Deezer ou Apple Music.</p>}
+      >
+        <StepStack steps={steps} active={step} onGo={setStep} />
       </Frame>
 
-      {/* Barre mobile : toujours accès à la playlist */}
-      <div className="sl-noprint fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 bg-[var(--sl-ink)] px-4 py-3 text-[var(--sl-paper)] lg:hidden">
-        <span className="sl-mono text-[11px] uppercase tracking-widest">{items.length} sélectionné(s)</span>
-        <a href="#playlist" className="sl-btn sl-btn-gold sl-btn-sm">Voir ma playlist</a>
-      </div>
+      {/* Mobile, étape « choisir » : le compteur et « Continuer » restent sous le pouce */}
+      {step === 1 && (
+        <>
+          <div className="sl-noprint fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 bg-[var(--sl-ink)] px-4 py-3 text-[var(--sl-paper)] lg:hidden" data-testid="mobile-bar">
+            <button className="sl-mono flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[var(--sl-paper)]/80" onClick={() => setStep(0)}>
+              <ArrowLeft className="h-3.5 w-3.5" /> Retour
+            </button>
+            {continueBtn}
+          </div>
+          <div className="h-16 lg:hidden" />
+        </>
+      )}
 
       <Footer />
-      <div className="h-14 lg:hidden" />
     </div>
   );
 }

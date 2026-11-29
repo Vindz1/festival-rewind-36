@@ -10,19 +10,19 @@ export function Groove({ className = '' }: { className?: string }) {
 }
 
 // Cadre papier + bandeau encre, comme le rapport Vinyl Analytics
-export function Frame({ kicker, title, children, hero }: { kicker: string; title: string; children: ReactNode; hero?: ReactNode }) {
+export function Frame({ kicker, title, children, hero, compact = false }: { kicker: string; title: string; children: ReactNode; hero?: ReactNode; compact?: boolean }) {
   return (
     <main className="mx-auto max-w-[92rem] p-2 md:p-8">
       <div className="overflow-hidden rounded-lg bg-[var(--sl-paper)] shadow-2xl">
-        <header className="relative overflow-hidden bg-[var(--sl-ink)] px-6 py-10 text-[var(--sl-paper)] md:px-12 md:py-14">
+        <header className={`relative overflow-hidden bg-[var(--sl-ink)] text-[var(--sl-paper)] ${compact ? 'px-5 py-6 md:px-10 md:py-8' : 'px-6 py-10 md:px-12 md:py-14'}`}>
           <Groove className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 text-[var(--sl-paper)] opacity-10" />
           <div className="relative z-10">
             <span className="sl-mono text-[10px] uppercase tracking-[0.3em] text-[var(--sl-gold-bright)] md:text-xs">{kicker}</span>
-            <h1 className="sl-display mt-2 text-5xl leading-[0.95] md:text-7xl">{title}</h1>
+            <h1 className={`sl-display mt-2 leading-[0.95] ${compact ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{title}</h1>
             {hero}
           </div>
         </header>
-        <div className="p-4 md:p-10">{children}</div>
+        <div className={compact ? 'p-2 sm:p-4 md:p-6' : 'p-4 md:p-10'}>{children}</div>
       </div>
     </main>
   );
@@ -70,22 +70,5 @@ export function PickRow({ title, sub, meta, added, onClick }: { title: string; s
         {added ? '✓' : '+'}
       </button>
     </div>
-  );
-}
-
-// Mode d'emploi en étapes numérotées (orientation des nouveaux visiteurs)
-export function Steps({ items }: { items: { title: string; text: string }[] }) {
-  return (
-    <ol className="mb-8 grid gap-3 md:grid-cols-3">
-      {items.map((s, i) => (
-        <li key={s.title} className="sl-card-dim flex gap-3 p-4">
-          <span className="sl-display flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--sl-ink)] text-xl text-[var(--sl-gold-bright)]">{i + 1}</span>
-          <span>
-            <span className="sl-display block text-xl leading-none">{s.title}</span>
-            <span className="mt-1 block text-xs leading-relaxed text-[var(--sl-muted)]">{s.text}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }

@@ -1,4 +1,4 @@
-// src/components/studio/SourcePast.tsx — Face A : concerts passés (recherche + profil Setlist.fm)
+// src/components/studio/SourcePast.tsx — concerts passés : recherche setlist.fm ou profil Setlist.fm (setlists exactes)
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
@@ -11,12 +11,15 @@ interface Props {
   has: (uid: string) => boolean;
   profile: Profile;
   onLoadProfile: (username: string) => void;
+  /** Volet fixé par le Studio (recherche ou profil) : le sélecteur interne est alors masqué. */
+  mode?: 'search' | 'profile';
 }
 
 const meta = (it: StudioItem) => (it.songCount ? `${it.songCount} titres` : 'sans setlist');
 
-export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile }: Props) {
-  const [mode, setMode] = useState<'search' | 'profile'>('search');
+export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile, mode: fixed }: Props) {
+  const [chosen, setMode] = useState<'search' | 'profile'>('search');
+  const mode = fixed ?? chosen;
 
   // ----- recherche -----
   const [q, setQ] = useState('');
@@ -101,10 +104,12 @@ export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfil
 
   return (
     <div>
-      <div className="sl-seg mb-4">
-        <button className={mode === 'search' ? 'on' : ''} onClick={() => setMode('search')}>Rechercher</button>
-        <button className={mode === 'profile' ? 'on' : ''} onClick={() => setMode('profile')}>Mon profil Setlist.fm</button>
-      </div>
+      {!fixed && (
+        <div className="sl-seg mb-4">
+          <button className={mode === 'search' ? 'on' : ''} onClick={() => setMode('search')}>Rechercher</button>
+          <button className={mode === 'profile' ? 'on' : ''} onClick={() => setMode('profile')}>Mon profil Setlist.fm</button>
+        </div>
+      )}
 
       {mode === 'search' && (
         <div>
