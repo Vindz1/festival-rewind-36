@@ -58,7 +58,7 @@ export default function Share() {
             <FaceTitle face="Face A" title="Pour les fans" />
             <div className="sl-card-dim mb-5 overflow-hidden sm:flex">
               <div className="flex items-center justify-center bg-[var(--sl-ink)] p-8 sm:w-1/3">
-                <img src="/favicon.svg" alt="Setlive" className="h-20 w-20" />
+                <img src="/logo-setlive.png" alt="Setlive" className="h-20 w-20" />
               </div>
               <div className="flex flex-col justify-center p-5 sm:w-2/3">
                 <p className="sl-display text-2xl">Setlive — tes concerts en playlists</p>
