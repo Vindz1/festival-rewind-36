@@ -31,9 +31,7 @@ export function Header() {
     <div className="sl-scope sticky top-0 z-50 border-b border-[var(--sl-gold)]/30 bg-[var(--sl-ink)] text-[var(--sl-paper)]">
       <div className="mx-auto flex h-16 max-w-[92rem] items-center justify-between px-4 md:px-8">
         <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[var(--sl-gold)]/60 bg-[var(--sl-ink-soft)]">
-            <img src="/favicon.svg" alt="Setlive" className="h-6 w-6" />
-          </span>
+          <img src="/logo-setlive.png" alt="Setlive" width={40} height={40} className="h-10 w-10 shrink-0" />
           <span className="sl-display text-2xl leading-none">
             Setlive<span className="text-[var(--sl-gold-bright)]">.fr</span>
           </span>
