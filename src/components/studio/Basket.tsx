@@ -1,4 +1,4 @@
-// src/components/studio/Basket.tsx — Face B : la sélection et les options
+// src/components/studio/Basket.tsx — la sélection et les options (étape « Ma playlist » du Studio)
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { Empty, FaceTitle, Spinner } from '@/components/vinyl/Ui';
 import { BULK_SECONDS_PER_ARTIST, BULK_THRESHOLD, SONGS_CAP, StudioItem, WEIGHT_LABELS, Weight, daysOf, estimateSongs, fmtDate, isGuessed, nextWeight, songsFor } from '@/lib/engine';
@@ -18,6 +18,8 @@ interface Props {
   onGenerate: () => void;
   busy: boolean;
   progress: string;
+  /** Sans cadre ni titre : le volet du Studio fournit déjà les siens. */
+  bare?: boolean;
 }
 
 const ORIGIN = { past: 'Passé', future: 'À venir', festival: 'Festival' } as const;
@@ -78,8 +80,13 @@ export default function Basket(p: Props) {
   const prog = /^(\d+)\/(\d+)/.exec(p.progress);
   const pct = p.busy && prog ? Math.round((+prog[1] / +prog[2]) * 100) : null;
   return (
-    <section id="playlist" className="sl-card-dim p-4 md:p-5">
-      <FaceTitle face="Face B" title="Ma playlist" right={p.items.length ? <button onClick={p.onClear} className="sl-mono text-[10px] uppercase tracking-widest text-[var(--sl-muted)] underline hover:text-[var(--sl-wine)]">Vider</button> : undefined} />
+    <section id="playlist" className={p.bare ? '' : 'sl-card-dim p-4 md:p-5'}>
+      {(() => {
+        const clear = p.items.length ? <button onClick={p.onClear} className="sl-mono text-[10px] uppercase tracking-widest text-[var(--sl-muted)] underline hover:text-[var(--sl-wine)]">Vider</button> : undefined;
+        return p.bare
+          ? <div className="mb-2 flex items-center justify-between gap-3"><span className="sl-label">{p.items.length} élément{p.items.length > 1 ? 's' : ''}</span>{clear}</div>
+          : <FaceTitle face="Face B" title="Ma playlist" right={clear} />;
+      })()}
 
       <div className="sl-card overflow-hidden">
         {!p.items.length ? (
@@ -88,7 +95,7 @@ export default function Basket(p: Props) {
           <div className="sl-scroll max-h-[340px] overflow-y-auto">
             {p.items.map((it, i) => (
               <div key={it.uid} className="sl-row !gap-2">
-                <span className="sl-mono w-6 shrink-0 text-right text-[10px] text-[var(--sl-muted)]">{i + 1}</span>
+                <span className="sl-mono hidden w-6 shrink-0 text-right text-[10px] text-[var(--sl-muted)] sm:inline">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{it.artist}</p>
                   <p className="truncate text-[11px] text-[var(--sl-muted)]">

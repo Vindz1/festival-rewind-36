@@ -21,6 +21,8 @@ interface Props {
   /** Jour affiché (null = toute l'affiche). */
   day?: string | null;
   onDay?: (day: string | null) => void;
+  /** Sans marge haute (affiché seul dans son volet). */
+  bare?: boolean;
 }
 
 const SRC: Record<Source, { label: string; color: string }> = {
@@ -49,7 +51,7 @@ function NameList({ names }: { names: string[] }) {
   );
 }
 
-export default function Result({ name, tracks, report, preferLive, copied, quotaText, access, onUnlock, onRemoveTrack, onExport, days = [], total, day = null, onDay }: Props) {
+export default function Result({ name, tracks, report, preferLive, copied, quotaText, access, onUnlock, onRemoveTrack, onExport, days = [], total, day = null, onDay, bare = false }: Props) {
   const hidden = tracks.length - access.visible;
   const counts = (['exact', 'average', 'top'] as Source[]).map((s) => ({ s, n: tracks.filter((t) => t.source === s).length }));
   const artists = new Set(tracks.map((t) => t.artist)).size;
@@ -60,7 +62,7 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
   const topCount = fallback.length - avgCount;
 
   return (
-    <section id="resultat" className="mt-10">
+    <section id="resultat" className={bare ? '' : 'mt-10'}>
       <FaceTitle face="Face C" title={name} />
 
       {days.length > 1 && (

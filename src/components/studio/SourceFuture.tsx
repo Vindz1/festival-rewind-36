@@ -11,6 +11,8 @@ interface Props {
   onRemove: (uid: string) => void;
   has: (uid: string) => boolean;
   profile: Profile;
+  /** Volet fixé par le Studio : un artiste, une affiche collée, ou les concerts à venir du profil. Les deux tuiles sont alors masquées. */
+  mode?: 'one' | 'lineup' | 'profile';
 }
 
 interface Suggestion { mbid: string; name: string; disambiguation: string }
@@ -22,8 +24,11 @@ const TILES = [
   { id: 'many' as Mode, icon: Users, title: 'Plusieurs groupes ou artistes', text: 'Une affiche de festival, ou tes concerts à venir' },
 ];
 
-export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
-  const [mode, setMode] = useState<Mode | null>(null);
+export default function SourceFuture({ onAdd, onRemove, has, profile, mode: fixed }: Props) {
+  const [chosen, setMode] = useState<Mode | null>(null);
+  const mode: Mode | null = fixed ? (fixed === 'one' ? 'one' : 'many') : chosen;
+  const showLineup = mode === 'many' && fixed !== 'profile';
+  const showProfile = mode === 'many' && fixed !== 'lineup';
 
   // ----- un artiste -----
   const [q, setQ] = useState('');
@@ -62,7 +67,7 @@ export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
 
   return (
     <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {!fixed && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {TILES.map((t) => {
           const on = mode === t.id;
           const Icon = t.icon;
@@ -82,10 +87,10 @@ export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {mode === 'one' && (
-        <div className="mt-4">
+        <div className={fixed ? '' : 'mt-4'}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_11rem]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sl-muted)]" />
@@ -117,8 +122,8 @@ export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
       )}
 
       {mode === 'many' && (
-        <div className="mt-4 space-y-5">
-          <div className="sl-card-dim p-4">
+        <div className={`space-y-5 ${fixed ? '' : 'mt-4'}`}>
+          {showLineup && <div className="sl-card-dim p-4">
             <p className="sl-display text-xl">Un festival ? Colle l’affiche</p>
             <p className="mb-3 mt-1 text-xs text-[var(--sl-muted)]">
               Copie la liste des groupes depuis le site du festival (un nom par ligne, ou séparés par des virgules). Les scènes, heures et doublons sont ignorés ; si l’affiche est découpée par jours, tu pourras exporter une playlist par jour. Jusqu’à {LINEUP_MAX} artistes.
@@ -138,10 +143,10 @@ export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
                 Grosse affiche : compte environ {waitMin} min la première fois. Les groupes déjà connus de ton navigateur sont instantanés.
               </p>
             )}
-          </div>
+          </div>}
 
-          <div>
-            <p className="sl-label mb-2">Mes concerts à venir (profil Setlist.fm)</p>
+          {showProfile && (fixed !== 'profile' || (profile.loaded && profile.futureItems.length > 0)) && <div>
+            <p className="sl-label mb-2">{fixed ? 'Tes concerts à venir · setlist probable' : 'Mes concerts à venir (profil Setlist.fm)'}</p>
             <div className="sl-card overflow-hidden">
               {!profile.loaded ? (
                 <Empty title="Profil non chargé" text="Charge ton profil dans l’onglet « Concerts passés » pour retrouver ici tes concerts à venir." />
@@ -158,7 +163,7 @@ export default function SourceFuture({ onAdd, onRemove, has, profile }: Props) {
             {profile.loaded && profile.futureItems.length > 0 && (
               <button className="sl-btn sl-btn-gold mt-3" onClick={() => onAdd(profile.futureItems)}>Tout ajouter ({profile.futureItems.length})</button>
             )}
-          </div>
+          </div>}
         </div>
       )}
     </div>
