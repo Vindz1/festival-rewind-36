@@ -249,13 +249,16 @@ export default function History() {
             )}
 
             <div className="mt-8">
-              <FaceTitle face="Face A" title="Historique" right={
-                <div className="sl-seg">
-                  <button className={tab === 'playlists' ? 'on' : ''} onClick={() => setTab('playlists')}>Playlists ({totals.p})</button>
-                  <button className={tab === 'exports' ? 'on' : ''} onClick={() => setTab('exports')}>Exports ({totals.e})</button>
-                  <button className={tab === 'collections' ? 'on' : ''} onClick={() => setTab('collections')}>Collection ({totals.c})</button>
-                </div>
-              } />
+              <FaceTitle face="Face A" title="Historique" />
+              {/* Onglets sur leur propre ligne : pleine largeur sur mobile, le nombre sous le libellé */}
+              <div className="sl-seg sl-seg-fill mb-5" role="tablist">
+                {([['playlists', 'Playlists', totals.p], ['exports', 'Exports', totals.e], ['collections', 'Collection', totals.c]] as const).map(([k, label, n]) => (
+                  <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+                    <span className="block">{label}</span>
+                    <span className="block text-[10px] font-semibold opacity-70">{n}</span>
+                  </button>
+                ))}
+              </div>
 
               {tab === 'playlists' && (
                 isPremium ? (
