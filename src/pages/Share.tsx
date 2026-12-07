@@ -11,7 +11,7 @@ const SHARE_TEXT = 'Transforme tes concerts et les affiches de festivals en play
 const HASHTAGS = 'Setlive,Concerts,Playlists,Festivals';
 
 // Bouton à coller sur le site d'un festival : il ouvre directement l'onglet « Concerts à venir »
-const WIDGET_CODE = `<a href="${SITE_URL}/?tab=future" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:10px;background:#14110D;color:#FBF7EF;text-decoration:none;padding:12px 24px;border-radius:6px;font-family:sans-serif;font-weight:bold;border:1px solid #C9971C;"><img src="${SITE_URL}/favicon.svg" alt="Setlive" style="width:24px;height:24px;" /> Crée la playlist du festival avec Setlive</a>`;
+const WIDGET_CODE = `<a href="${SITE_URL}/?tab=future" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:10px;background:#111111;color:#FFFFFF;text-decoration:none;padding:12px 24px;border-radius:12px;font-family:sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border:2.5px solid #D4951E;"><img src="${SITE_URL}/favicon.svg" alt="Setlive" style="width:24px;height:24px;" /> Crée la playlist du festival avec Setlive</a>`;
 
 const SOCIALS = [
   { name: 'Instagram', icon: Share2, url: 'https://instagram.com', hint: 'Copie le lien pour ta Story', instagram: true },
@@ -52,7 +52,7 @@ export default function Share() {
   return (
     <div className="sl-page">
       <Header />
-      <Frame kicker="Faire connaître Setlive" title="Partager" hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-paper)]/70">Aide tes amis à transformer leurs concerts en playlists.</p>}>
+      <Frame kicker="Faire connaître Setlive" title="Partager" hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-muted)]">Aide tes amis à transformer leurs concerts en playlists.</p>}>
         <div className="mx-auto max-w-4xl space-y-10">
           <section>
             <FaceTitle face="Face A" title="Pour les fans" />

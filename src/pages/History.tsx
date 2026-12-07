@@ -231,7 +231,7 @@ export default function History() {
       <Frame
         kicker="Historique"
         title="Back in Time"
-        hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-paper)]/70">Le journal de tes playlists : chaque playlist créée dans le Studio est gardée ici, avec la liste de tes exports et l’archive de tes analyses de collection. Ouvre-en une pour la recopier ou l’envoyer vers TuneMyMusic (historique complet avec Premium).</p>}
+        hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-muted)]">Le journal de tes playlists : chaque playlist créée dans le Studio est gardée ici, avec la liste de tes exports et l’archive de tes analyses de collection. Ouvre-en une pour la recopier ou l’envoyer vers TuneMyMusic (historique complet avec Premium).</p>}
       >
         {loading ? <div className="flex justify-center py-16"><Spinner className="h-6 w-6" /></div> : (
           <>

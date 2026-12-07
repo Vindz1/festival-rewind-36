@@ -1,65 +1,93 @@
-/* src/styles/vinyl-theme.css — thème « Vinyl » de Setlive (préfixe sl- pour ne rien casser) */
+/* src/styles/vinyl-theme.css — thème Setlive « sticker » (préfixe sl- pour ne rien casser)
+   Repris des stickers et t-shirts : lettrage Rubik très gras, gros contours noirs, ombres franches
+   comme un autocollant posé sur la page, jaune moutarde en accent, fond clair. */
 :root {
-  --sl-ink: #14110D;
-  --sl-ink-soft: #221C15;
-  --sl-paper: #FBF7EF;
-  --sl-paper-dim: #F1E9D8;
-  --sl-floor: #E6DFCD;
-  --sl-groove: #DED2B8;
-  --sl-muted: #8A8272;
-  --sl-gold: #C9971C;
-  --sl-gold-bright: #E3B23C;
-  --sl-wine: #7A2530;
-  --sl-wine-bright: #E2717B;
-  --sl-forest: #2F5B3E;
+  --sl-ink: #111111;
+  --sl-ink-soft: #2B2B2B;
+  --sl-paper: #FFFFFF;
+  --sl-paper-dim: #F6F4EF;
+  --sl-floor: #ECE9E2;
+  --sl-groove: #D9D3C6;
+  --sl-muted: #6B665D;
+  --sl-gold: #D4951E;        /* moutarde du « .FR » */
+  --sl-gold-bright: #EBB23C; /* moutarde sur fond noir */
+  --sl-wine: #A3262F;
+  --sl-wine-bright: #F08A92;
+  --sl-forest: #2E6B45;
   --sl-forest-bright: #7FC08D;
+  --sl-line: 2.5px;          /* épaisseur des contours « sticker » */
 }
 
-.sl-scope { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
-.sl-page { min-height: 100vh; background: var(--sl-floor); color: var(--sl-ink); font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.sl-scope { font-family: 'Rubik', system-ui, sans-serif; }
+.sl-page { min-height: 100vh; background: var(--sl-floor); color: var(--sl-ink); font-family: 'Rubik', system-ui, sans-serif; }
 .sl-page *, .sl-page *::before, .sl-page *::after, .sl-scope * { box-sizing: border-box; }
 .sl-page ::selection { background: var(--sl-gold); color: var(--sl-ink); }
-.sl-page input:focus, .sl-page select:focus, .sl-page textarea:focus { outline: 2px solid var(--sl-gold); outline-offset: 1px; }
+.sl-page input:focus, .sl-page select:focus, .sl-page textarea:focus { outline: 3px solid var(--sl-gold); outline-offset: 1px; }
 
-.sl-display { font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; }
-.sl-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
-.sl-label { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sl-muted); }
+/* Titres : lettrage du sticker */
+.sl-display { font-family: 'Rubik', sans-serif; font-weight: 900; letter-spacing: -0.015em; text-transform: uppercase; }
+/* Titre « découpé » : lettres blanches cernées de noir, comme SETLIVE sur le sticker */
+.sl-outline {
+  color: var(--sl-paper);
+  text-shadow:
+    3px 0 0 var(--sl-ink), -3px 0 0 var(--sl-ink), 0 3px 0 var(--sl-ink), 0 -3px 0 var(--sl-ink),
+    2.1px 2.1px 0 var(--sl-ink), -2.1px 2.1px 0 var(--sl-ink), 2.1px -2.1px 0 var(--sl-ink), -2.1px -2.1px 0 var(--sl-ink),
+    2.8px 1.2px 0 var(--sl-ink), -2.8px 1.2px 0 var(--sl-ink), 2.8px -1.2px 0 var(--sl-ink), -2.8px -1.2px 0 var(--sl-ink),
+    1.2px 2.8px 0 var(--sl-ink), -1.2px 2.8px 0 var(--sl-ink), 1.2px -2.8px 0 var(--sl-ink), -1.2px -2.8px 0 var(--sl-ink);
+}
+.sl-outline .sl-accent, .sl-accent { color: var(--sl-gold); }
+/* Petites mentions (anciennement en machine à écrire) : même famille, en capitales espacées */
+.sl-mono { font-family: 'Rubik', system-ui, sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sl-label { font-family: 'Rubik', system-ui, sans-serif; font-weight: 700; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sl-muted); }
 
-.sl-card { background: var(--sl-paper); border: 1px solid var(--sl-groove); border-radius: 8px; }
-.sl-card-dim { background: var(--sl-paper-dim); border: 1px solid var(--sl-groove); border-radius: 8px; }
+/* Cartes : l'autocollant (contour noir + ombre franche) et sa version discrète pour l'intérieur */
+.sl-card { background: var(--sl-paper); border: var(--sl-line) solid var(--sl-ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--sl-ink); }
+.sl-card-dim { background: var(--sl-paper-dim); border: 1.5px solid var(--sl-groove); border-radius: 12px; }
 
-.sl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.1rem; border: 1px solid transparent; border-radius: 6px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background .15s, opacity .15s, color .15s; text-decoration: none; }
-.sl-btn:disabled { opacity: .45; cursor: not-allowed; }
+/* Boutons « sticker » : contour noir, ombre qui s'enfonce au clic */
+.sl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.65rem 1.1rem; border: var(--sl-line) solid var(--sl-ink); border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--sl-ink);
+  font-family: 'Rubik', system-ui, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; text-decoration: none; background: var(--sl-paper); color: var(--sl-ink);
+  transition: transform .08s, box-shadow .08s, background .15s, color .15s, opacity .15s;
+}
+.sl-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sl-ink); }
+.sl-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--sl-ink); }
+.sl-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .sl-btn-ink { background: var(--sl-ink); color: var(--sl-paper); }
 .sl-btn-ink:hover:not(:disabled) { background: var(--sl-ink-soft); }
 .sl-btn-gold { background: var(--sl-gold); color: var(--sl-ink); }
-.sl-btn-gold:hover:not(:disabled) { opacity: .9; }
+.sl-btn-gold:hover:not(:disabled) { background: var(--sl-gold-bright); }
 .sl-btn-forest { background: var(--sl-forest); color: var(--sl-paper); }
-.sl-btn-forest:hover:not(:disabled) { opacity: .9; }
-.sl-btn-line { background: var(--sl-paper-dim); border-color: var(--sl-groove); color: var(--sl-ink); }
-.sl-btn-line:hover:not(:disabled) { background: var(--sl-groove); }
-.sl-btn-wine { background: var(--sl-paper-dim); border-color: var(--sl-wine); color: var(--sl-wine); }
+.sl-btn-forest:hover:not(:disabled) { opacity: .92; }
+.sl-btn-line { background: var(--sl-paper); color: var(--sl-ink); }
+.sl-btn-line:hover:not(:disabled) { background: var(--sl-paper-dim); }
+.sl-btn-wine { background: var(--sl-paper); color: var(--sl-wine); }
 .sl-btn-wine:hover:not(:disabled) { background: var(--sl-wine); color: var(--sl-paper); }
-.sl-btn-sm { padding: 0.4rem 0.7rem; font-size: 10px; }
+.sl-btn-sm { padding: 0.38rem 0.7rem; font-size: 10.5px; border-width: 2px; border-radius: 10px; box-shadow: 2px 2px 0 var(--sl-ink); }
+.sl-btn-sm:hover:not(:disabled) { box-shadow: 3px 3px 0 var(--sl-ink); }
 
-.sl-input { width: 100%; padding: 0.65rem 0.75rem; background: var(--sl-paper); border: 1px solid var(--sl-groove); border-radius: 6px; font-size: 0.875rem; color: var(--sl-ink); }
+.sl-input { width: 100%; padding: 0.65rem 0.8rem; background: var(--sl-paper); border: 2px solid var(--sl-ink); border-radius: 12px; font-size: 0.875rem; color: var(--sl-ink); }
 .sl-input::placeholder { color: var(--sl-muted); }
 
-.sl-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .65rem; border: 1px solid var(--sl-groove); border-radius: 999px; background: var(--sl-paper); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; color: var(--sl-ink); }
-.sl-chip-on { background: var(--sl-ink); border-color: var(--sl-ink); color: var(--sl-paper); }
+.sl-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .7rem; border: 2px solid var(--sl-ink); border-radius: 999px; background: var(--sl-paper); font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; color: var(--sl-ink); }
+.sl-chip-on { background: var(--sl-gold); border-color: var(--sl-ink); color: var(--sl-ink); }
 
-.sl-faceTab { background: var(--sl-ink); color: var(--sl-gold-bright); font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .25em; text-transform: uppercase; padding: .375rem .75rem; border-radius: 4px; }
+.sl-faceTab { background: var(--sl-gold); color: var(--sl-ink); border: 2px solid var(--sl-ink); font-family: 'Rubik', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: .3rem .7rem; border-radius: 999px; }
 
-.sl-seg { display: inline-flex; border: 1px solid var(--sl-groove); border-radius: 6px; overflow: hidden; background: var(--sl-paper); }
-.sl-seg button { padding: .55rem 1rem; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--sl-muted); background: transparent; border: 0; cursor: pointer; }
-.sl-seg button.on { background: var(--sl-ink); color: var(--sl-paper); }
+.sl-seg { display: inline-flex; border: var(--sl-line) solid var(--sl-ink); border-radius: 12px; overflow: hidden; background: var(--sl-paper); box-shadow: 3px 3px 0 var(--sl-ink); }
+.sl-seg button { padding: .55rem 1rem; font-family: 'Rubik', sans-serif; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; color: var(--sl-muted); background: transparent; border: 0; cursor: pointer; }
+.sl-seg button + button { border-left: 2px solid var(--sl-ink); }
+.sl-seg button.on { background: var(--sl-gold); color: var(--sl-ink); }
 
-.sl-row { display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem; border-bottom: 1px solid var(--sl-groove); }
+.sl-row { display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem; border-bottom: 1.5px solid var(--sl-groove); }
 .sl-row:last-child { border-bottom: 0; }
 .sl-row:hover { background: var(--sl-paper-dim); }
 
-.sl-scroll::-webkit-scrollbar { width: 6px; }
-.sl-scroll::-webkit-scrollbar-thumb { background: var(--sl-muted); border-radius: 3px; }
+.sl-scroll::-webkit-scrollbar { width: 8px; }
+.sl-scroll::-webkit-scrollbar-thumb { background: var(--sl-ink); border-radius: 4px; }
 
 .sl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; }
 .sl-range { width: 100%; accent-color: var(--sl-gold); }
@@ -67,4 +95,5 @@
 @media print {
   .sl-noprint { display: none !important; }
   .sl-page { background: #fff; }
+  .sl-card, .sl-btn, .sl-seg { box-shadow: none; }
 }

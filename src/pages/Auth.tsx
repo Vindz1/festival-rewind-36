@@ -51,7 +51,7 @@ export default function Auth() {
     <div className="sl-page">
       <Header />
       <main className="mx-auto max-w-md p-4 md:py-16">
-        <div className="overflow-hidden rounded-lg bg-[var(--sl-paper)] shadow-2xl">
+        <div className="overflow-hidden rounded-[20px] border-[3px] border-[var(--sl-ink)] shadow-[6px_6px_0_var(--sl-ink)] bg-[var(--sl-paper)]">
           <div className="relative overflow-hidden bg-[var(--sl-ink)] px-8 py-10 text-[var(--sl-paper)]">
             <Groove className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 text-[var(--sl-paper)] opacity-10" />
             <div className="relative z-10">
