@@ -1,7 +1,7 @@
 // public/sw.js — rend Setlive installable comme une appli.
 // Prudent par principe : les pages viennent toujours du réseau d'abord (une mise en ligne est visible tout de suite) ;
 // le cache ne sert qu'à démarrer plus vite et à afficher le site hors connexion. L'API (/api) n'est jamais mise en cache.
-const CACHE = 'setlive-v2';
+const CACHE = 'setlive-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
