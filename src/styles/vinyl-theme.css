@@ -81,6 +81,11 @@
 .sl-seg button { padding: .55rem 1rem; font-family: 'Rubik', sans-serif; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; color: var(--sl-muted); background: transparent; border: 0; cursor: pointer; }
 .sl-seg button + button { border-left: 2px solid var(--sl-ink); }
 .sl-seg button.on { background: var(--sl-gold); color: var(--sl-ink); }
+/* Variante pleine largeur (mobile) : les boutons se partagent la place, sans jamais déborder */
+.sl-seg-fill { display: flex; width: 100%; }
+.sl-seg-fill button { flex: 1 1 0; min-width: 0; padding: .5rem .3rem; line-height: 1.15; white-space: nowrap; }
+@media (max-width: 379px) { .sl-seg-fill button { font-size: 10px; letter-spacing: .02em; } }
+@media (min-width: 640px) { .sl-seg-fill { display: inline-flex; width: auto; } .sl-seg-fill button { flex: 0 0 auto; padding: .5rem 1.2rem; } }
 
 .sl-row { display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem; border-bottom: 1.5px solid var(--sl-groove); }
 .sl-row:last-child { border-bottom: 0; }
