@@ -22,7 +22,7 @@ export function InstallButton({ onDone }: { onDone?: () => void }) {
         type="button"
         onClick={click}
         data-testid="install"
-        className="sl-btn sl-btn-sm border-[var(--sl-gold)]/70 text-[var(--sl-gold-bright)] hover:bg-[var(--sl-gold)]/15"
+        className="sl-btn sl-btn-sm sl-btn-gold"
         title="Installer Setlive comme une appli (écran d’accueil ou bureau)"
       >
         <Download className="h-3.5 w-3.5" />
@@ -31,7 +31,7 @@ export function InstallButton({ onDone }: { onDone?: () => void }) {
 
       {help && (
         <div className="sl-scope fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setHelp(false)} role="dialog" aria-modal="true" aria-label="Installer Setlive">
-          <div className="w-full max-w-sm rounded-lg bg-[var(--sl-paper)] p-5 text-[var(--sl-ink)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-[20px] border-[3px] border-[var(--sl-ink)] shadow-[6px_6px_0_var(--sl-ink)] bg-[var(--sl-paper)] p-5 text-[var(--sl-ink)]" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center gap-3">
               <img src="/icons/icon-192.png" alt="" className="h-12 w-12 rounded-xl" />
               <p className="sl-display flex-1 text-2xl leading-none">Installer Setlive</p>

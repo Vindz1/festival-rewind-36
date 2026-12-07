@@ -6,33 +6,38 @@
     <title>My Vinyl Collection — Analytics Pro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/pdfmake.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.js"></script>
     <style>
         :root {
-            --ink: #14110D;
-            --ink-soft: #221C15;
-            --paper: #FBF7EF;
-            --paper-dim: #F1E9D8;
-            --floor: #E6DFCD;
-            --groove: #DED2B8;
-            --muted: #8A8272;
+            --ink: #111111;
+            --ink-soft: #2B2B2B;
+            --paper: #FFFFFF;
+            --paper-dim: #F6F4EF;
+            --floor: #ECE9E2;
+            --groove: #D9D3C6;
+            --muted: #6B665D;
 
-            --gold: #C9971C;
-            --gold-bright: #E3B23C;
-            --wine: #7A2530;
+            --gold: #D4951E;
+            --gold-bright: #EBB23C;
+            --wine: #A3262F;
             --wine-bright: #E2717B;
-            --forest: #2F5B3E;
+            --forest: #2E6B45;
             --forest-bright: #7FC08D;
         }
 
         * { box-sizing: border-box; }
-        body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--floor); color: var(--ink); }
-        .font-display { font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; letter-spacing: -0.01em; }
-        .font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+        body { font-family: 'Rubik', system-ui, sans-serif; background: var(--floor); color: var(--ink); }
+        .font-display { font-family: 'Rubik', sans-serif; font-weight: 900; letter-spacing: -0.015em; }
+        /* Titre « découpé » du sticker Setlive : lettres blanches cernées de noir */
+        .sl-outline { color: #FFFFFF; text-shadow: 3px 0 0 #111, -3px 0 0 #111, 0 3px 0 #111, 0 -3px 0 #111, 2.1px 2.1px 0 #111, -2.1px 2.1px 0 #111, 2.1px -2.1px 0 #111, -2.1px -2.1px 0 #111, 2.8px 1.2px 0 #111, -2.8px 1.2px 0 #111, 2.8px -1.2px 0 #111, -2.8px -1.2px 0 #111, 1.2px 2.8px 0 #111, -1.2px 2.8px 0 #111, 1.2px -2.8px 0 #111, -1.2px -2.8px 0 #111; }
+        #mainContainer { border: 3px solid #111; border-radius: 22px; box-shadow: 7px 7px 0 #111; }
+        @media (max-width: 767px) { #mainContainer { box-shadow: 5px 5px 0 #111; } }
+        @media print { #mainContainer { box-shadow: none; } }
+        .font-mono { font-family: 'Rubik', system-ui, sans-serif !important; font-weight: 600; font-variant-numeric: tabular-nums; }
 
         .bg-ink { background: var(--ink); }
         .bg-ink-soft { background: var(--ink-soft); }
@@ -61,7 +66,7 @@
         ::selection { background: var(--gold); color: var(--ink); }
 
         .chart-container { position: relative; height: 260px; width: 100%; margin: 0 auto; }
-        .decor-groove circle { stroke: var(--paper); }
+        .decor-groove circle { stroke: var(--ink); }
 
         #logConsole::-webkit-scrollbar { width: 6px; }
         #logConsole::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 3px; }
@@ -91,16 +96,16 @@
 </head>
 <body class="p-2 md:p-8">
 
-    <div id="mainContainer" class="max-w-[92rem] mx-auto bg-paper rounded-lg shadow-2xl overflow-hidden">
+    <div id="mainContainer" class="max-w-[92rem] mx-auto bg-paper overflow-hidden">
 
-        <header id="reportHeader" class="relative bg-ink text-paper px-6 md:px-12 py-10 md:py-14 overflow-hidden">
+        <header id="reportHeader" class="relative bg-paper text-ink px-6 md:px-12 py-9 md:py-12 overflow-hidden" style="border-bottom:3px solid #111">
             <svg class="decor-groove absolute -right-14 -top-14 w-64 h-64 opacity-[0.10] pointer-events-none" viewBox="0 0 200 200" fill="none" stroke-width="1">
                 <circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="76"/><circle cx="100" cy="100" r="60"/>
                 <circle cx="100" cy="100" r="44"/><circle cx="100" cy="100" r="28"/><circle cx="100" cy="100" r="12"/>
             </svg>
             <div class="relative z-10">
-                <span class="font-mono text-[10px] md:text-xs tracking-[0.3em] uppercase text-gold-bright">Évaluation de marché &amp; analyse de collection</span>
-                <h1 class="font-display text-5xl md:text-7xl uppercase mt-2 leading-[0.95]">My Vinyl Collection</h1>
+                <span class="inline-block rounded-full bg-gold px-3 py-1 text-[10px] md:text-[11px] font-extrabold tracking-[0.16em] uppercase text-ink" style="border:2px solid #111">Évaluation de marché &amp; analyse de collection</span>
+                <h1 class="font-display sl-outline text-[2.6rem] md:text-7xl uppercase mt-3 leading-[1.02]">My Vinyl Collection</h1>
             </div>
         </header>
 
@@ -1207,7 +1212,7 @@
             globalCharts = [];
 
             Chart.defaults.font.size = 10;
-            Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+            Chart.defaults.font.family = "'Rubik', sans-serif";
             Chart.defaults.maintainAspectRatio = false;
             Chart.defaults.animation = false;
 
@@ -1216,7 +1221,7 @@
             let yKeys = Object.keys(yearsCount).sort();
             globalCharts.push(new Chart(document.getElementById('yearsChart'), {
                 type: 'bar',
-                data: { labels: yKeys, datasets: [{ label: 'Quantité', data: yKeys.map(k => yearsCount[k]), backgroundColor: '#C9971C' }] },
+                data: { labels: yKeys, datasets: [{ label: 'Quantité', data: yKeys.map(k => yearsCount[k]), backgroundColor: '#D4951E' }] },
                 options: { plugins: { legend: { display: false } } }
             }));
 
@@ -1226,7 +1231,7 @@
             let eLabels = eKeys.map(k => k === "0" ? "Original" : `+${k} an(s)`);
             globalCharts.push(new Chart(document.getElementById('ecartChart'), {
                 type: 'bar',
-                data: { labels: eLabels, datasets: [{ label: 'Vinyles', data: eKeys.map(k => ecartCount[k]), backgroundColor: '#7A2530' }] },
+                data: { labels: eLabels, datasets: [{ label: 'Vinyles', data: eKeys.map(k => ecartCount[k]), backgroundColor: '#A3262F' }] },
                 options: { plugins: { legend: { display: false } } }
             }));
 
@@ -1246,13 +1251,13 @@
 
             globalCharts.push(new Chart(document.getElementById('purchasesCountChart'), {
                 type: 'bar',
-                data: { labels: mLabels, datasets: [{ label: 'Vinyles ajoutés', data: mKeys.map(k => monthCount[k]), backgroundColor: '#14110D' }] },
+                data: { labels: mLabels, datasets: [{ label: 'Vinyles ajoutés', data: mKeys.map(k => monthCount[k]), backgroundColor: '#111111' }] },
                 options: { plugins: { legend: { display: false } } }
             }));
 
             globalCharts.push(new Chart(document.getElementById('purchasesValueChart'), {
                 type: 'bar',
-                data: { labels: mLabels, datasets: [{ label: 'Valeur ajoutée (€)', data: mKeys.map(k => monthValue[k].toFixed(2)), backgroundColor: '#2F5B3E' }] },
+                data: { labels: mLabels, datasets: [{ label: 'Valeur ajoutée (€)', data: mKeys.map(k => monthValue[k].toFixed(2)), backgroundColor: '#2E6B45' }] },
                 options: { plugins: { legend: { display: false } } }
             }));
 
@@ -1368,9 +1373,9 @@
             let totPv = validFinancialResults.reduce((s, i) => s + i.marche, 0) - totAchat;
             let totRoi = totAchat > 0 ? (totPv / totAchat) * 100 : 0;
 
-            const INK = '#14110D', PAPER = '#FBF7EF', PAPER_DIM = '#F1E9D8', GROOVE = '#DED2B8',
-                  MUTED = '#8A8272', GOLD = '#C9971C', GOLD_BRIGHT = '#E3B23C', WINE = '#7A2530',
-                  FOREST = '#2F5B3E', PAPER_MUTED = '#B9AE96';
+            const INK = '#111111', PAPER = '#FFFFFF', PAPER_DIM = '#F6F4EF', GROOVE = '#D9D3C6',
+                  MUTED = '#6B665D', GOLD = '#D4951E', GOLD_BRIGHT = '#EBB23C', WINE = '#A3262F',
+                  FOREST = '#2E6B45', PAPER_MUTED = '#B9AE96';
 
             function headerBand() {
                 return {
@@ -1552,7 +1557,7 @@
                     ...faceTab('FACE A', "Vue d'ensemble"),
                     kpiRow(),
                     { text: '', pageBreak: 'after' },
-                    { text: 'GRAPHIQUES', color: '#8A8272', bold: true, fontSize: 8, characterSpacing: 1, margin: [0, 0, 0, 10] },
+                    { text: 'GRAPHIQUES', color: '#6B665D', bold: true, fontSize: 8, characterSpacing: 1, margin: [0, 0, 0, 10] },
                     { columns: [
                         { width: '*', stack: [
                             { text: 'PRESSAGES PAR ANNÉE', fontSize: 6.5, color: MUTED, bold: true, alignment: 'center', margin: [0, 0, 0, 4] },
@@ -1644,9 +1649,9 @@
             var css = document.createElement('style');
             css.textContent =
                 'body.sl-free .sl-premium-only{display:none !important}' +
-                '.sl-lock-card{display:none;background:#F1E9D8;border:1px dashed #C9971C;border-radius:8px;padding:18px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#14110D}' +
+                '.sl-lock-card{display:none;background:#F6F4EF;border:1px dashed #D4951E;border-radius:8px;padding:18px;text-align:center;font-family:"Rubik",sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#111111}' +
                 'body.sl-free .sl-lock-card{display:block}' +
-                '.sl-lock-card button{margin-top:10px;background:#C9971C;color:#14110D;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}' +
+                '.sl-lock-card button{margin-top:10px;background:#D4951E;color:#111111;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}' +
                 '@media(min-width:768px){.sl-lock-kpi{grid-column:span 3 / span 3}}';
             document.head.appendChild(css);
             document.body.classList.add('sl-free');
@@ -1676,7 +1681,7 @@
                 var el = document.getElementById(id);
                 if (!el) return;
                 el.insertAdjacentHTML('beforeend',
-                    '<div data-sl-lock style="padding:12px;text-align:center;font-family:\'IBM Plex Mono\',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:#F1E9D8;border-top:1px solid #DED2B8;">' +
+                    '<div data-sl-lock style="padding:12px;text-align:center;font-family:\'Rubik\',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:#F6F4EF;border-top:1px solid #D9D3C6;">' +
                     '🔒 ' + FREE_LIMIT + ' / ' + total + ' albums affichés — liste complète réservée aux membres Premium</div>');
             }
             window.createTable = function (id, data, cols, opts) {

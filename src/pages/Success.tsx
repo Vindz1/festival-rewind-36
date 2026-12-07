@@ -32,7 +32,7 @@ export default function Success() {
     <div className="sl-page">
       <Header />
       <main className="mx-auto mt-12 max-w-md px-4 pb-16 text-center">
-        <div className="overflow-hidden rounded-lg bg-[var(--sl-paper)] p-8 shadow-2xl">
+        <div className="overflow-hidden rounded-[20px] border-[3px] border-[var(--sl-ink)] shadow-[6px_6px_0_var(--sl-ink)] bg-[var(--sl-paper)] p-8">
           {status === 'loading' && (
             <div className="space-y-4 py-6">
               <Spinner className="h-8 w-8" />

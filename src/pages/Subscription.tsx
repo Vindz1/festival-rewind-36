@@ -123,7 +123,7 @@ export default function Subscription() {
   return (
     <div className="sl-page">
       <Header />
-      <Frame kicker="Abonnement" title="Passe en Premium" hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-paper)]/70">Exports illimités, fichiers à télécharger et historique complet de tes playlists.</p>}>
+      <Frame kicker="Abonnement" title="Passe en Premium" hero={<p className="mt-4 max-w-xl text-sm text-[var(--sl-muted)]">Exports illimités, fichiers à télécharger et historique complet de tes playlists.</p>}>
         <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
           <div className="sl-card flex flex-col p-6 md:p-8">
             <h3 className="sl-display text-3xl">Gratuit</h3>
@@ -137,7 +137,7 @@ export default function Subscription() {
             <button disabled className="sl-btn sl-btn-line w-full !py-4">{user ? 'Plan actuel' : 'Sans compte ni engagement'}</button>
           </div>
 
-          <div className="relative flex flex-col overflow-hidden rounded-lg border-2 border-[var(--sl-gold)] bg-[var(--sl-ink)] p-6 text-[var(--sl-paper)] md:p-8">
+          <div className="relative flex flex-col overflow-hidden rounded-[20px] border-[3px] border-[var(--sl-ink)] shadow-[6px_6px_0_var(--sl-ink)] bg-[var(--sl-ink)] p-6 text-[var(--sl-paper)] md:p-8">
             <Groove className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 text-[var(--sl-paper)] opacity-10" />
             <span className="sl-mono absolute right-4 top-4 rounded-full bg-[var(--sl-gold)] px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--sl-ink)]">Recommandé</span>
             <h3 className="sl-display relative text-3xl">Premium <Crown className="inline h-6 w-6 text-[var(--sl-gold-bright)]" /></h3>

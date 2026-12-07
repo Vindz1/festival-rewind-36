@@ -9,16 +9,16 @@ export function Groove({ className = '' }: { className?: string }) {
   );
 }
 
-// Cadre papier + bandeau encre, comme le rapport Vinyl Analytics
+// Cadre de page « sticker » : carte blanche cernée de noir, titre aux lettres découpées comme le logo
 export function Frame({ kicker, title, children, hero, compact = false }: { kicker: string; title: string; children: ReactNode; hero?: ReactNode; compact?: boolean }) {
   return (
-    <main className="mx-auto max-w-[92rem] p-2 md:p-8">
-      <div className="overflow-hidden rounded-lg bg-[var(--sl-paper)] shadow-2xl">
-        <header className={`relative overflow-hidden bg-[var(--sl-ink)] text-[var(--sl-paper)] ${compact ? 'px-5 py-6 md:px-10 md:py-8' : 'px-6 py-10 md:px-12 md:py-14'}`}>
-          <Groove className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 text-[var(--sl-paper)] opacity-10" />
+    <main className="mx-auto max-w-[92rem] p-2 pb-4 md:p-8">
+      <div className="overflow-hidden rounded-[22px] border-[3px] border-[var(--sl-ink)] bg-[var(--sl-paper)] shadow-[5px_5px_0_var(--sl-ink)] md:shadow-[7px_7px_0_var(--sl-ink)]">
+        <header className={`relative overflow-hidden border-b-[3px] border-[var(--sl-ink)] bg-[var(--sl-paper)] ${compact ? 'px-5 py-6 md:px-10 md:py-8' : 'px-6 py-9 md:px-12 md:py-12'}`}>
+          <Groove className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 text-[var(--sl-ink)] opacity-[0.08]" />
           <div className="relative z-10">
-            <span className="sl-mono text-[10px] uppercase tracking-[0.3em] text-[var(--sl-gold-bright)] md:text-xs">{kicker}</span>
-            <h1 className={`sl-display mt-2 leading-[0.95] ${compact ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{title}</h1>
+            <span className="inline-block rounded-full border-2 border-[var(--sl-ink)] bg-[var(--sl-gold)] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] md:text-[11px]">{kicker}</span>
+            <h1 className={`sl-display sl-outline mt-3 break-words leading-[1.02] ${compact ? 'text-4xl md:text-6xl' : 'text-[2.6rem] md:text-7xl'}`}>{title}</h1>
             {hero}
           </div>
         </header>
@@ -33,7 +33,7 @@ export function FaceTitle({ face, title, right }: { face: string; title: string;
     <div className="mb-4 flex items-center gap-3">
       <span className="sl-faceTab">{face}</span>
       <span className="sl-display text-2xl">{title}</span>
-      <span className="flex-grow border-t border-[var(--sl-groove)]" />
+      <span className="flex-grow border-t-2 border-[var(--sl-ink)]" />
       {right}
     </div>
   );

@@ -255,15 +255,15 @@ export default function Index() {
                   onClick={() => pickSource(id)}
                   data-testid={`source-${id}`}
                   aria-pressed={on}
-                  className={`group flex items-start gap-4 rounded-lg border-2 p-4 text-left transition-colors sm:p-5 ${on ? 'border-[var(--sl-gold)] bg-[var(--sl-paper-dim)]' : 'border-[var(--sl-groove)] bg-[var(--sl-paper)] hover:border-[var(--sl-gold)]'}`}
+                  className={`group flex items-start gap-4 rounded-2xl border-[2.5px] border-[var(--sl-ink)] p-4 text-left shadow-[4px_4px_0_var(--sl-ink)] transition-[transform,box-shadow,background] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--sl-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--sl-ink)] sm:p-5 ${on ? 'bg-[var(--sl-gold)]' : 'bg-[var(--sl-paper)]'}`}
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sl-ink)] text-[var(--sl-gold-bright)] transition-transform group-hover:rotate-45">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0">
-                    <span className="sl-display block text-2xl leading-none">{s.title}</span>
-                    <span className="mt-1.5 block text-xs leading-relaxed text-[var(--sl-muted)]">{s.text}</span>
-                    <span className="sl-mono mt-2 inline-block text-[10px] uppercase tracking-widest text-[var(--sl-gold)]">{s.tag}</span>
+                    <span className="sl-display block text-xl leading-tight sm:text-2xl">{s.title}</span>
+                    <span className={`mt-1.5 block text-xs leading-relaxed ${on ? 'text-[var(--sl-ink)]/80' : 'text-[var(--sl-muted)]'}`}>{s.text}</span>
+                    <span className={`mt-2 inline-block rounded-full border-2 border-[var(--sl-ink)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.08em] ${on ? 'bg-[var(--sl-paper)]' : 'bg-[var(--sl-gold)]'}`}>{s.tag}</span>
                   </span>
                 </button>
               );
@@ -362,7 +362,7 @@ export default function Index() {
         compact
         kicker="Concerts & festivals → playlists"
         title="Studio"
-        hero={<p className="mt-3 max-w-xl text-sm text-[var(--sl-paper)]/70">Choisis tes concerts, Setlive retrouve les titres joués, tu les envoies vers Spotify, Deezer ou Apple Music.</p>}
+        hero={<p className="mt-3 max-w-xl text-sm text-[var(--sl-muted)]">Choisis tes concerts, Setlive retrouve les titres joués, tu les envoies vers Spotify, Deezer ou Apple Music.</p>}
       >
         <StepStack steps={steps} active={step} onGo={setStep} />
       </Frame>
