@@ -302,8 +302,11 @@ export default async function handler(req, res) {
     if (q && !action) {
       const page = Math.max(1, parseInt(p, 10) || 1);
       const searchType = ['artistName', 'cityName', 'tourName', 'venueName', 'all'].includes(type) ? type : 'all';
-      const { term, year } = parseQuery(q);
+      // « Gojira @ Hellfest 2025 » : un groupe à un festival précis (liens de la Riffothèque)
+      const at = /^(.+?)\s*@\s*(.+)$/.exec(String(q));
+      const { term, year } = parseQuery(at ? at[2] : q);
       const fest = FESTIVALS[norm(term)];
+      const atArtist = at ? at[1].trim() : '';
 
       // Une recherche Setlist.fm ; « aucun résultat » (404) = liste vide ; seule une limite de débit remonte en erreur
       const run = async (params) => {
@@ -319,7 +322,11 @@ export default async function handler(req, res) {
       const festival = () => run({ cityName: fest[0], countryCode: fest[1] });
 
       let parts = [];
-      if (searchType === 'all') {
+      if (atArtist) {
+        // le groupe, dans la ville du festival (ou la salle/ville tapée), l'année donnée ; sinon le groupe cette année-là
+        parts = [await run({ artistName: atArtist, ...(fest ? { cityName: fest[0], countryCode: fest[1] } : { cityName: term }) })];
+        if (!parts[0].list.length) parts = [await run({ artistName: atArtist })];
+      } else if (searchType === 'all') {
         if (fest) parts = [await festival()];
         if (!parts.some((x) => x.list.length)) {
           // d'abord artiste et tournée ; si rien, salle/scène et ville (un festival tapé par sa ville, ex. « Clisson 2025 »)

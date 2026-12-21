@@ -19,6 +19,7 @@ vi.mock('@/lib/engine', async (orig) => {
       report: items.map((it) => ({ uid: it.uid, label: it.artist, source: 'average', count: 3 })),
     })),
     searchArtists: vi.fn(async () => ({ artists: [] })),
+    searchConcerts: vi.fn(async () => ({ results: [], hasMore: false })),
   };
 });
 
@@ -91,5 +92,28 @@ describe('Studio étape par étape', () => {
     expect((screen.getByPlaceholderText(/Hellfest 2025/) as HTMLInputElement).value).toBe('Gojira');
     // « Continuer » reste désactivé tant que rien n'est sélectionné
     screen.getAllByTestId('continue').forEach((b) => expect(b).toBeDisabled());
+  });
+
+  it('lien d’artiste (Riffothèque) : playlist générée tout de suite, bandeau d’accueil', async () => {
+    await act(async () => { renderStudio('/?artist=Gojira&from=riffotheque'); });
+    expect(activeStep()).toBe('resultat');
+    expect(screen.getByTestId('partner-banner').textContent).toContain('la Riffothèque');
+    const res = document.querySelector('[data-step="resultat"]') as HTMLElement;
+    expect(res.textContent).toContain('Gojira');
+  });
+
+  it('lien d’affiche : la grosse sélection attend dans « Ma playlist », avec son nom', async () => {
+    const names = Array.from({ length: 20 }, (_, i) => `Groupe ${i + 1}`);
+    await act(async () => { renderStudio('/?lineup=' + encodeURIComponent('Samedi\n' + names.join('\n')) + '&name=' + encodeURIComponent('Hellfest 2027 · Samedi') + '&from=riffotheque'); });
+    expect(activeStep()).toBe('playlist');
+    const basket = document.querySelector('[data-step="playlist"]') as HTMLElement;
+    expect(within(basket).getByText('20 éléments')).toBeInTheDocument();
+    expect((screen.getByDisplayValue('Hellfest 2027 · Samedi') as HTMLInputElement).value).toBe('Hellfest 2027 · Samedi');
+  });
+
+  it('lien de concert passé : la recherche est pré-remplie', async () => {
+    await act(async () => { renderStudio('/?concert=' + encodeURIComponent('Gojira @ Hellfest 2025') + '&from=riffotheque'); });
+    expect(activeStep()).toBe('choix');
+    expect(screen.getByDisplayValue('Gojira @ Hellfest 2025')).toBeInTheDocument();
   });
 });

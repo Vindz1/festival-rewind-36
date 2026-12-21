@@ -1,5 +1,5 @@
 // src/components/studio/SourcePast.tsx — concerts passés : recherche setlist.fm ou profil Setlist.fm (setlists exactes)
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
 import { Empty, PickRow, Spinner } from '@/components/vinyl/Ui';
@@ -13,16 +13,18 @@ interface Props {
   onLoadProfile: (username: string) => void;
   /** Volet fixé par le Studio (recherche ou profil) : le sélecteur interne est alors masqué. */
   mode?: 'search' | 'profile';
+  /** Recherche pré-remplie et lancée à l'arrivée (lien d'un site partenaire, ex. « Gojira @ Hellfest 2025 ») */
+  initialQuery?: string;
 }
 
 const meta = (it: StudioItem) => (it.songCount ? `${it.songCount} titres` : 'sans setlist');
 
-export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile, mode: fixed }: Props) {
+export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile, mode: fixed, initialQuery }: Props) {
   const [chosen, setMode] = useState<'search' | 'profile'>('search');
   const mode = fixed ?? chosen;
 
   // ----- recherche -----
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery ?? '');
   const [type, setType] = useState('all');
   const [raw, setRaw] = useState<any[]>([]);
   const [page, setPage] = useState(0);
@@ -63,6 +65,13 @@ export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfil
     if (reset && !acc.length) toast.error(`Aucun résultat pour « ${q.trim()} »`);
   };
   const results = useMemo(() => raw.map((c) => concertToItem(c, 'past')), [raw]);
+  const autoRun = useRef(false);
+  useEffect(() => {
+    if (!initialQuery || autoRun.current) return;
+    autoRun.current = true;
+    run(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ----- profil -----
   const [username, setUsername] = useState(() => localStorage.getItem('setlistfm_username') || '');

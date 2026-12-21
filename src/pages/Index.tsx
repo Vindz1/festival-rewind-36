@@ -17,9 +17,10 @@ import { saveToHistory } from '@/lib/history';
 import { checkExportQuota, type ExportQuota } from '@/lib/subscription';
 import { toStored, trackExportWithTracks } from '@/lib/playlists';
 import { loadStudio, saveStudio } from '@/lib/studioState';
+import { DEEP_KEYS, PARTNERS, readDeepLink } from '@/lib/deepLink';
 import {
   ItemReport, Profile, StudioItem, Track, Weight,
-  LINEUP_MAX, accessFor, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
+  LINEUP_MAX, accessFor, artistItem, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
 } from '@/lib/engine';
 
 const EMPTY_PROFILE: Profile = { username: '', pastItems: [], futureItems: [], loading: false, loaded: false, partial: false };
@@ -49,10 +50,21 @@ export default function Index() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
 
+  // Lien d'entrée d'un site partenaire (ex. la Riffothèque) : la sélection arrive pré-remplie (voir deepLink.ts)
+  const deep = useRef(readDeepLink(params)).current;
+  const deepItems: StudioItem[] | null = deep?.kind === 'artist'
+    ? [artistItem(deep.name, undefined, undefined, 'future')]
+    : deep?.kind === 'lineup'
+      ? deep.entries.map((e) => ({ ...artistItem(e.name, undefined, undefined, 'future'), ...(e.day ? { day: e.day } : {}) }))
+      : null;
+  const partner = deep?.from ? PARTNERS[deep.from] : undefined;
+  // Grosses affiches : on laisse le visiteur lancer la génération (plusieurs minutes)
+  const autoGenerate = !!deepItems && deepItems.length <= 12;
+
   // Sélection et dernier résultat retrouvés après un passage par « Se connecter » (voir studioState.ts)
-  const saved = useRef(loadStudio()).current;
-  const [items, setItems] = useState<StudioItem[]>(saved.items ?? []);
-  const [name, setName] = useState(saved.name ?? '');
+  const saved = useRef(deep ? {} as ReturnType<typeof loadStudio> : loadStudio()).current;
+  const [items, setItems] = useState<StudioItem[]>(deepItems ?? saved.items ?? []);
+  const [name, setName] = useState(deep?.kind === 'lineup' ? deep.name ?? '' : saved.name ?? '');
   const [topCount, setTopCount] = useState(saved.topCount ?? 3); // 3 titres par groupe par défaut : une grosse affiche reste lisible (et sous les 500 titres de TuneMyMusic jusqu’à 166 groupes)
   const [preferLive, setPreferLive] = useState(saved.preferLive ?? true); // activé par défaut : on cherche les versions live
   const [busy, setBusy] = useState(false);
@@ -68,17 +80,19 @@ export default function Index() {
   // Lien « /?tab=future » (anciennes adresses festival, widget à partager) : on ouvre directement l'affiche à coller
   const fromFestivalLink = params.get('tab') === 'future';
   const backFromLogin = params.get('voir') === 'resultat';
-  const [source, setSource] = useState<SourceId | null>(fromFestivalLink ? 'lineup' : null);
-  const [step, setStep] = useState(() => (backFromLogin ? (saved.result ? 3 : 2) : fromFestivalLink ? 1 : 0));
+  const deepSource: SourceId | null = deep ? ({ artist: 'upcoming', lineup: 'lineup', concert: 'past' } as const)[deep.kind] : null;
+  const [source, setSource] = useState<SourceId | null>(deepSource ?? (fromFestivalLink ? 'lineup' : null));
+  const [step, setStep] = useState(() => (deep ? (deep.kind === 'concert' ? 1 : 2) : backFromLogin ? (saved.result ? 3 : 2) : fromFestivalLink ? 1 : 0));
 
   useEffect(() => { saveStudio({ items, name, topCount, preferLive, result }); }, [items, name, topCount, preferLive, result]);
 
   // Les paramètres d'adresse ne servent qu'à l'arrivée
   useEffect(() => {
-    if (!fromFestivalLink && !backFromLogin) return;
+    if (!fromFestivalLink && !backFromLogin && !deep) return;
     const next = new URLSearchParams(params);
     next.delete('voir');
     next.delete('tab');
+    DEEP_KEYS.forEach((k) => next.delete(k));
     setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -170,6 +184,15 @@ export default function Index() {
       setProgress('');
     }
   };
+
+  // Arrivée par un lien d'artiste (ou une petite affiche) : on génère tout de suite
+  const autoDone = useRef(false);
+  useEffect(() => {
+    if (!autoGenerate || autoDone.current) return;
+    autoDone.current = true;
+    generate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ----- droits : anonyme / gratuit / Premium (règles dans engine.ts → accessFor) -----
   // Une playlist par jour : la vue (affichage, copie, fichiers) se limite au jour choisi
@@ -282,7 +305,7 @@ export default function Index() {
       content: (
         <div className="mx-auto max-w-3xl">
           <div className={source === 'past' ? '' : 'hidden'}>
-            <SourcePast {...sourceProps} mode="search" onLoadProfile={onLoadProfile} />
+            <SourcePast {...sourceProps} mode="search" onLoadProfile={onLoadProfile} initialQuery={deep?.kind === 'concert' ? deep.query : undefined} />
           </div>
           <div className={source === 'profile' ? '' : 'hidden'}>
             <SourcePast {...sourceProps} mode="profile" onLoadProfile={onLoadProfile} />
@@ -364,6 +387,23 @@ export default function Index() {
         title="Studio"
         hero={<p className="mt-3 max-w-xl text-sm text-[var(--sl-muted)]">Choisis tes concerts, Setlive retrouve les titres joués, tu les envoies vers Spotify, Deezer ou Apple Music.</p>}
       >
+        {partner && deep && (
+          <div className="mb-5 rounded-2xl border-[2.5px] border-[var(--sl-ink)] bg-[var(--sl-gold)] p-4 shadow-[4px_4px_0_var(--sl-ink)]" data-testid="partner-banner">
+            <p className="sl-display text-xl leading-tight">
+              {deep.kind === 'artist' ? `${deep.name} : sa setlist de concert, en playlist`
+                : deep.kind === 'lineup' ? `${deep.name || 'Ton affiche'} : ${plural(deep.entries.length, 'groupe')} prêts`
+                : `À la recherche de « ${deep.query} »`}
+            </p>
+            <p className="mt-1.5 text-sm text-[var(--sl-ink)]/80">
+              Tu arrives de {partner.name}. Setlive retrouve les morceaux que les groupes jouent vraiment en concert
+              {deep.kind === 'concert' ? ' (la setlist exacte du concert choisi)' : ' (la setlist la plus probable de leur tournée)'}, et en fait une playlist
+              à envoyer vers Spotify, Deezer ou Apple Music.
+              {deep.kind === 'concert' ? ' Choisis le concert ci-dessous, puis « Continuer ».'
+                : autoGenerate ? ' La playlist se prépare ci-dessous.' : ' Vérifie la liste, puis touche « Générer la playlist ».'}
+            </p>
+            <a className="sl-mono mt-2 inline-block text-[11px] uppercase tracking-widest underline" href={partner.url}>← Retour à {partner.name}</a>
+          </div>
+        )}
         <StepStack steps={steps} active={step} onGo={setStep} />
       </Frame>
 
