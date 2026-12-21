@@ -94,10 +94,10 @@ describe('Studio étape par étape', () => {
     screen.getAllByTestId('continue').forEach((b) => expect(b).toBeDisabled());
   });
 
-  it('lien d’artiste (Riffothèque) : playlist générée tout de suite, bandeau d’accueil', async () => {
+  it('lien d’artiste (SkullsTV) : playlist générée tout de suite, bandeau d’accueil', async () => {
     await act(async () => { renderStudio('/?artist=Gojira&from=riffotheque'); });
     expect(activeStep()).toBe('resultat');
-    expect(screen.getByTestId('partner-banner').textContent).toContain('la Riffothèque');
+    expect(screen.getByTestId('partner-banner').textContent).toContain('SkullsTV');
     const res = document.querySelector('[data-step="resultat"]') as HTMLElement;
     expect(res.textContent).toContain('Gojira');
     // un seul groupe : sa setlist entière (20 titres), pas 3

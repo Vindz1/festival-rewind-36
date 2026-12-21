@@ -50,7 +50,7 @@ export default function Index() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
 
-  // Lien d'entrée d'un site partenaire (ex. la Riffothèque) : la sélection arrive pré-remplie (voir deepLink.ts)
+  // Lien d'entrée d'un site partenaire (ex. SkullsTV) : la sélection arrive pré-remplie (voir deepLink.ts)
   const deep = useRef(readDeepLink(params)).current;
   const deepItems: StudioItem[] | null = deep?.kind === 'artist'
     ? [artistItem(deep.name, undefined, undefined, 'future')]

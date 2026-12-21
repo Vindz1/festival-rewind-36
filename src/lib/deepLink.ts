@@ -1,9 +1,9 @@
-// src/lib/deepLink.ts — liens d'entrée vers le Studio, pré-remplis par un site partenaire (ex. la Riffothèque)
+// src/lib/deepLink.ts — liens d'entrée vers le Studio, pré-remplis par un site partenaire (ex. SkullsTV)
 //   /?artist=Gojira                         → setlist probable du prochain concert, générée tout de suite
 //   /?lineup=Jeudi%0AGojira%0AAlcest&name=… → une affiche (avec ou sans jours) prête dans « Ma playlist »
 //   /?artists=Gojira,Alcest                 → idem (ancien format, utilisé par Mon RO Hellfest)
 //   /?concert=Gojira @ Hellfest 2025        → recherche de concerts passés lancée (setlist exacte)
-//   &from=riffotheque                        → bandeau d'accueil qui explique Setlive au visiteur
+//   &from=skullstv                           → bandeau d'accueil qui explique Setlive au visiteur
 import { LineupEntry, parseLineupEntries } from './engine';
 
 export type DeepLink =
@@ -34,5 +34,7 @@ export function readDeepLink(p: URLSearchParams): DeepLink | null {
 
 /** Nom affiché du site d'où vient le visiteur (bandeau d'accueil) */
 export const PARTNERS: Record<string, { name: string; url: string }> = {
-  riffotheque: { name: 'la Riffothèque', url: 'https://riffotheque.vercel.app/' },
+  skullstv: { name: 'SkullsTV', url: 'https://riffotheque.vercel.app/' },
+  // ancien nom de SkullsTV : les liens déjà partagés restent accueillis
+  riffotheque: { name: 'SkullsTV', url: 'https://riffotheque.vercel.app/' },
 };

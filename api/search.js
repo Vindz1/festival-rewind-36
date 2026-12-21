@@ -302,7 +302,7 @@ export default async function handler(req, res) {
     if (q && !action) {
       const page = Math.max(1, parseInt(p, 10) || 1);
       const searchType = ['artistName', 'cityName', 'tourName', 'venueName', 'all'].includes(type) ? type : 'all';
-      // « Gojira @ Hellfest 2025 » : un groupe à un festival précis (liens de la Riffothèque)
+      // « Gojira @ Hellfest 2025 » : un groupe à un festival précis (liens de SkullsTV)
       const at = /^(.+?)\s*@\s*(.+)$/.exec(String(q));
       const { term, year } = parseQuery(at ? at[2] : q);
       const fest = FESTIVALS[norm(term)];
