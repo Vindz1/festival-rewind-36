@@ -100,6 +100,9 @@ describe('Studio étape par étape', () => {
     expect(screen.getByTestId('partner-banner').textContent).toContain('la Riffothèque');
     const res = document.querySelector('[data-step="resultat"]') as HTMLElement;
     expect(res.textContent).toContain('Gojira');
+    // un seul groupe : sa setlist entière (20 titres), pas 3
+    const engine = await import('@/lib/engine');
+    expect((engine.buildPlaylist as any).mock.calls.at(-1)[1]).toEqual({ topCount: 20 });
   });
 
   it('lien d’affiche : la grosse sélection attend dans « Ma playlist », avec son nom', async () => {

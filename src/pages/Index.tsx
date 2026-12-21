@@ -20,7 +20,7 @@ import { loadStudio, saveStudio } from '@/lib/studioState';
 import { DEEP_KEYS, PARTNERS, readDeepLink } from '@/lib/deepLink';
 import {
   ItemReport, Profile, StudioItem, Track, Weight,
-  LINEUP_MAX, accessFor, artistItem, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
+  LINEUP_MAX, SONGS_CAP, accessFor, artistItem, buildPlaylist, daysOf, downloadFile, loadProfile, toCsv, toText,
 } from '@/lib/engine';
 
 const EMPTY_PROFILE: Profile = { username: '', pastItems: [], futureItems: [], loading: false, loaded: false, partial: false };
@@ -65,7 +65,8 @@ export default function Index() {
   const saved = useRef(deep ? {} as ReturnType<typeof loadStudio> : loadStudio()).current;
   const [items, setItems] = useState<StudioItem[]>(deepItems ?? saved.items ?? []);
   const [name, setName] = useState(deep?.kind === 'lineup' ? deep.name ?? '' : saved.name ?? '');
-  const [topCount, setTopCount] = useState(saved.topCount ?? 3); // 3 titres par groupe par défaut : une grosse affiche reste lisible (et sous les 500 titres de TuneMyMusic jusqu’à 166 groupes)
+  // Un seul groupe arrivé par lien : sa setlist entière (jusqu'à 20 titres) ; une petite affiche : 10 titres par groupe
+  const [topCount, setTopCount] = useState(deepItems ? (deepItems.length === 1 ? SONGS_CAP : deepItems.length <= 5 ? 10 : 3) : saved.topCount ?? 3); // 3 titres par groupe par défaut : une grosse affiche reste lisible (et sous les 500 titres de TuneMyMusic jusqu’à 166 groupes)
   const [preferLive, setPreferLive] = useState(saved.preferLive ?? true); // activé par défaut : on cherche les versions live
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
@@ -190,7 +191,8 @@ export default function Index() {
   useEffect(() => {
     if (!autoGenerate || autoDone.current) return;
     autoDone.current = true;
-    generate();
+    // une fois prête, la playlist vient sous les yeux (le bandeau d'accueil occupe le haut de l'écran sur mobile)
+    generate().then(() => document.querySelector('[aria-current="step"]')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
