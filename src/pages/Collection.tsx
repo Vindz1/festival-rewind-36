@@ -131,7 +131,11 @@ export default function Collection() {
     <div className="sl-page">
       <Header />
 
-      <p className="mx-auto max-w-[92rem] px-4 pt-4 text-sm leading-relaxed md:px-8">
+      <div className="px-3 pt-3 lg:hidden">
+        <h1 className="sl-display text-[23px] leading-tight">Collection</h1>
+        <p className="mt-0.5 text-[13px] text-[var(--sl-muted)]">La valeur de tes vinyles, avec Discogs.</p>
+      </div>
+      <p className="mx-auto hidden max-w-[92rem] px-4 pt-4 text-sm leading-relaxed md:px-8 lg:block">
         <strong>Collection :</strong> connecte ton compte Discogs (un jeton à coller, expliqué plus bas) et Setlive estime la valeur de chacun de tes vinyles selon son état.{' '}
         {premium ? (
           <span className="text-[var(--sl-muted)]">Compte Premium : plus-value, ROI, graphiques, liste complète et exports CSV et PDF sont débloqués. Chaque analyse est archivée dans Back in Time.</span>
@@ -160,6 +164,11 @@ export default function Collection() {
           className="mt-2 block w-full border-0"
           style={{ height: 900 }}
         />
+      )}
+      {!premium && !missing && (
+        <Link to={user ? '/subscription' : '/auth'} className="mx-3 mb-3 block rounded-xl border-[2.5px] border-[var(--sl-ink)] bg-[var(--sl-gold)] px-3.5 py-2.5 text-center text-xs font-extrabold leading-snug lg:hidden">
+          Premium : plus-value, ROI, graphiques, liste complète, CSV et PDF
+        </Link>
       )}
       <Footer />
     </div>

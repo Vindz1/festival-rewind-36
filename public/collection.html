@@ -92,6 +92,29 @@
             .print-grid-2 { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 0.75rem !important; }
             .kpi-hero, .section-tab, #reportHeader { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+        /* ===== Setlive : version téléphone (écran seulement, le PDF n'est pas concerné) ===== */
+        .sl-seg-m, .sl-help-link { display: none; }
+        @media screen and (max-width: 1023.98px) {
+            body { padding: 0 !important; }
+            #mainContainer { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+            html.sl-embedded #reportHeader { display: none; }
+            #mainContainer > div { display: flex; flex-direction: column; padding: 4px 12px 12px; }
+            #mainContainer > div > * { order: 3; }
+            #configSection { order: 1 !important; background: transparent; border: 0; padding: 0; margin-bottom: 12px; }
+            #helpSection { order: 2 !important; display: none; padding: 12px; margin-bottom: 12px; }
+            #helpSection.sl-open:not(.hidden) { display: block; }
+            #configSection > div:not(.grid):not(.sl-seg-m), #configSection > .grid > div { background: #fff; border: 2.5px solid #111; border-radius: 16px; padding: 12px 14px; margin-bottom: 0; }
+            #configSection > .grid { display: block; margin-top: 10px; }
+            #configSection > .grid h3 { display: none; }
+            #configSection[data-mode="all"] > .grid > div:nth-child(2), #configSection[data-mode="one"] > .grid > div:nth-child(1) { display: none; }
+            #configSection input, #configSection select { height: 46px; font-size: 16px; border: 2px solid #111; border-radius: 12px; min-width: 0; }
+            #configSection select { font-size: 13px; }
+            #runBtn, #manBtn { min-height: 48px; border: 2.5px solid #111; border-radius: 999px; font-weight: 800; }
+            .sl-seg-m { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; border: 2.5px solid #111; border-radius: 999px; overflow: hidden; background: #fff; }
+            .sl-seg-m button { padding: 9px 4px; font: 800 12px Rubik, system-ui, sans-serif; }
+            .sl-seg-m button[aria-pressed="true"] { background: #111; color: #fff; }
+            .sl-help-link { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 800; text-decoration: underline; }
+        }
     </style>
 </head>
 <body class="p-2 md:p-8">
@@ -1714,6 +1737,43 @@
                 }
             });
             if (embedded) { parent.postMessage({ type: 'sl-ready' }, location.origin); }
+        })();
+    </script>
+    <script>
+        /* Téléphone : « Toute ma collection » ou « Un vinyle » (un seul bloc à la fois) et aide repliée.
+           Ces éléments sont invisibles sur ordinateur. */
+        (function () {
+            if (window.parent !== window) document.documentElement.classList.add('sl-embedded');
+            var cfg = document.getElementById('configSection');
+            var help = document.getElementById('helpSection');
+            if (!cfg || !help || !cfg.firstElementChild) return;
+            var seg = document.createElement('div');
+            seg.className = 'sl-seg-m no-print';
+            function setMode(mode) {
+                cfg.setAttribute('data-mode', mode);
+                Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
+            }
+            [['all', 'Toute ma collection'], ['one', 'Un vinyle']].forEach(function (m) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = m[1];
+                b.setAttribute('data-mode', m[0]);
+                b.addEventListener('click', function () { setMode(m[0]); });
+                seg.appendChild(b);
+            });
+            var tokenCard = cfg.firstElementChild;
+            var link = document.createElement('button');
+            link.type = 'button';
+            link.className = 'sl-help-link';
+            link.textContent = 'Où trouver le jeton ?';
+            link.addEventListener('click', function () { help.classList.toggle('sl-open'); });
+            tokenCard.appendChild(link);
+            cfg.insertBefore(seg, tokenCard);
+            setMode('all');
+            var addOne = window.addAnotherVinyl;
+            if (typeof addOne === 'function') {
+                window.addAnotherVinyl = function () { setMode('one'); return addOne.apply(this, arguments); };
+            }
         })();
     </script>
 </body>

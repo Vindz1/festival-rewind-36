@@ -91,7 +91,8 @@ export default function SourceFuture({ onAdd, onRemove, has, profile, mode: fixe
 
       {mode === 'one' && (
         <div className={fixed ? '' : 'mt-4'}>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_11rem]">
+          <h2 className="sl-mh mb-2.5 text-[19px] lg:hidden">Quel artiste vas-tu voir ?</h2>
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[1fr_11rem]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sl-muted)]" />
               <input
@@ -103,7 +104,10 @@ export default function SourceFuture({ onAdd, onRemove, has, profile, mode: fixe
               />
               {loading && <Spinner className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--sl-muted)]" />}
             </div>
-            <input type="date" className="sl-input" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date du concert (facultatif)" />
+            <div className="flex items-center gap-2 max-lg:order-last max-lg:mt-1.5">
+              <span className="shrink-0 text-[13px] font-bold lg:hidden">Date <span className="font-normal text-[var(--sl-muted)]">(facultatif)</span></span>
+              <input type="date" className="sl-input min-w-0" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date du concert (facultatif)" />
+            </div>
           </div>
 
           {sugg.length > 0 && (
@@ -117,26 +121,33 @@ export default function SourceFuture({ onAdd, onRemove, has, profile, mode: fixe
               ))}
             </div>
           )}
-          <p className="sl-label mt-2">Entrée = ajouter le nom tel quel · la date est facultative</p>
+          <p className="sl-label mt-2 hidden lg:block">Entrée = ajouter le nom tel quel · la date est facultative</p>
         </div>
       )}
 
       {mode === 'many' && (
         <div className={`space-y-5 ${fixed ? '' : 'mt-4'}`}>
-          {showLineup && <div className="sl-card-dim p-4">
-            <p className="sl-display text-xl">Un festival ? Colle l’affiche</p>
-            <p className="mb-3 mt-1 text-xs text-[var(--sl-muted)]">
+          {showLineup && <div className="sl-card-dim sl-m-flat p-4">
+            <h2 className="sl-mh text-[19px] lg:hidden">Colle l’affiche du festival</h2>
+            <p className="mb-2.5 mt-1 text-xs text-[var(--sl-muted)] lg:hidden">Un nom par ligne ou séparés par des virgules. Scènes, heures et doublons sont ignorés. Jusqu’à {LINEUP_MAX} artistes.</p>
+            <p className="sl-display hidden text-xl lg:block">Un festival ? Colle l’affiche</p>
+            <p className="mb-3 mt-1 hidden text-xs text-[var(--sl-muted)] lg:block">
               Copie la liste des groupes depuis le site du festival (un nom par ligne, ou séparés par des virgules). Les scènes, heures et doublons sont ignorés ; si l’affiche est découpée par jours, tu pourras exporter une playlist par jour. Jusqu’à {LINEUP_MAX} artistes.
             </p>
             <textarea
-              className="sl-input min-h-[120px] font-mono text-xs"
+              className="sl-input min-h-[240px] font-mono text-xs lg:min-h-[120px]"
               value={lineup}
               onChange={(e) => setLineup(e.target.value)}
               placeholder={'Gojira\nMastodon\nAlcest\n…'}
             />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <span className="sl-label">{parsed.length ? `${parsed.length} artiste(s) reconnus${lineupDays.length > 1 ? ` · ${lineupDays.length} jours` : ''}` : 'Aucun artiste reconnu'}</span>
-              <button className="sl-btn sl-btn-gold" onClick={addLineup} disabled={!parsed.length}>Ajouter à ma playlist</button>
+              <div className="sl-dock sl-noprint">
+                <button className="sl-btn sl-btn-gold sl-dock-main" onClick={addLineup} disabled={!parsed.length}>
+                  <span className="hidden lg:inline">Ajouter à ma playlist</span>
+                  <span className="lg:hidden">{parsed.length ? `Ajouter les ${parsed.length} artiste${parsed.length > 1 ? 's' : ''} →` : 'Ajouter les artistes'}</span>
+                </button>
+              </div>
             </div>
             {parsed.length > BULK_THRESHOLD && (
               <p className="mt-2 text-[11px] text-[var(--sl-muted)]">
@@ -153,7 +164,7 @@ export default function SourceFuture({ onAdd, onRemove, has, profile, mode: fixe
               ) : !profile.futureItems.length ? (
                 <Empty title="Rien de prévu" text="Aucun concert à venir sur ton profil." />
               ) : (
-                <div className="sl-scroll max-h-[320px] overflow-y-auto">
+                <div className="sl-scroll lg:max-h-[320px] lg:overflow-y-auto">
                   {profile.futureItems.map((it) => (
                     <PickRow key={it.uid} title={it.artist} sub={[fmtDate(it.eventDate), it.sub].filter(Boolean).join(' · ')} added={has(it.uid)} onClick={() => toggle(it)} />
                   ))}

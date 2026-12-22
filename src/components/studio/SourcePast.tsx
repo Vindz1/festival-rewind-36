@@ -1,5 +1,5 @@
 // src/components/studio/SourcePast.tsx — concerts passés : recherche setlist.fm ou profil Setlist.fm (setlists exactes)
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
 import { Empty, PickRow, Spinner } from '@/components/vinyl/Ui';
@@ -15,11 +15,18 @@ interface Props {
   mode?: 'search' | 'profile';
   /** Recherche pré-remplie et lancée à l'arrivée (lien d'un site partenaire, ex. « Gojira @ Hellfest 2025 ») */
   initialQuery?: string;
+  /** Contenu placé sous le champ « pseudo » (onglets du téléphone). */
+  afterForm?: ReactNode;
+  /** Téléphone : liste des concerts passés masquée (onglet « À venir » affiché). */
+  hideListOnMobile?: boolean;
 }
+
+const TYPES = [['all', 'Tout'], ['artistName', 'Artiste'], ['cityName', 'Festival / ville'], ['tourName', 'Tournée'], ['venueName', 'Salle']] as const;
 
 const meta = (it: StudioItem) => (it.songCount ? `${it.songCount} titres` : 'sans setlist');
 
-export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile, mode: fixed, initialQuery }: Props) {
+export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfile, mode: fixed, initialQuery, afterForm, hideListOnMobile }: Props) {
+  const [showRange, setShowRange] = useState(false);
   const [chosen, setMode] = useState<'search' | 'profile'>('search');
   const mode = fixed ?? chosen;
 
@@ -122,31 +129,39 @@ export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfil
 
       {mode === 'search' && (
         <div>
-          <form onSubmit={(e) => { e.preventDefault(); run(true); }} className="flex flex-col gap-2 sm:flex-row">
-            <input className="sl-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Artiste, festival, tournée ou ville (ex. Gojira, Hellfest 2025)" />
-            <select className="sl-input sm:w-40" value={type} onChange={(e) => setType(e.target.value)}>
+          <form onSubmit={(e) => { e.preventDefault(); run(true); }} className="flex gap-2">
+            <input className="sl-input min-w-0 flex-1" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Artiste, festival, tournée ou ville (ex. Gojira, Hellfest 2025)" />
+            <select className="sl-input hidden lg:block lg:w-40" value={type} onChange={(e) => setType(e.target.value)}>
               <option value="all">Tout (conseillé)</option>
               <option value="artistName">Artiste</option>
               <option value="cityName">Festival / ville</option>
               <option value="tourName">Tournée</option>
               <option value="venueName">Salle / scène</option>
             </select>
-            <button type="submit" className="sl-btn sl-btn-ink" disabled={loading}>
-              {loading ? <Spinner /> : <Search className="h-3.5 w-3.5" />} Chercher
+            <button type="submit" className="sl-btn sl-btn-ink shrink-0 max-lg:!w-12 max-lg:!p-0" disabled={loading} aria-label="Chercher">
+              {loading ? <Spinner /> : <Search className="h-4 w-4 lg:h-3.5 lg:w-3.5" />} <span className="hidden lg:inline">Chercher</span>
             </button>
           </form>
+          <div className="-mx-3 mt-2.5 flex gap-1.5 overflow-x-auto px-3 pb-0.5 lg:hidden" role="group" aria-label="Type de recherche">
+            {TYPES.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={type === id} onClick={() => setType(id)}
+                className={`shrink-0 whitespace-nowrap rounded-full border-2 border-[var(--sl-ink)] px-3 py-1.5 text-xs font-bold ${type === id ? 'bg-[var(--sl-ink)] text-[var(--sl-paper)]' : 'bg-[var(--sl-paper)]'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
 
-          <div className="sl-card mt-4 overflow-hidden">
+          <div className="sl-card mt-2.5 overflow-hidden lg:mt-4">
             {!results.length ? (
               <Empty title={searched ? 'Aucun concert' : 'Prêt à fouiller'} text={searched ? 'Essaie une autre orthographe, ou la ville du festival (ex. Clisson 2025).' : 'Un artiste, un festival (ex. Hellfest 2025), une tournée ou une ville : tout est dans les archives de setlist.fm.'} />
             ) : (
-              <div className="sl-scroll max-h-[520px] overflow-y-auto">
+              <div className="sl-scroll lg:max-h-[520px] lg:overflow-y-auto">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sl-groove)] bg-[var(--sl-paper-dim)] px-3 py-2">
                   <span className="sl-label">{results.length} concert(s) affiché(s)</span>
-                  <button className="sl-btn sl-btn-gold sl-btn-sm" onClick={addAllResults}>Tout ajouter ({results.length})</button>
+                  <button className="sl-btn sl-btn-gold sl-btn-sm sl-m-link max-lg:!py-0" onClick={addAllResults}>Tout ajouter ({results.length})</button>
                 </div>
                 {results.map((it) => (
-                  <PickRow key={it.uid} title={`${it.artist}`} sub={`${fmtDate(it.eventDate)} · ${it.sub}`} meta={meta(it)} added={has(it.uid)} onClick={() => toggle(it)} />
+                  <PickRow key={it.uid} title={`${it.artist}`} sub={`${fmtDate(it.eventDate)} · ${it.sub}`} date={parseDate(it.eventDate)} place={it.sub} meta={meta(it)} added={has(it.uid)} onClick={() => toggle(it)} />
                 ))}
                 {more && (
                   <div className="p-3 text-center">
@@ -163,10 +178,10 @@ export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfil
 
       {mode === 'profile' && (
         <div>
-          <form onSubmit={(e) => { e.preventDefault(); loadProfile(); }} className="flex flex-col gap-2 sm:flex-row">
-            <input className="sl-input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Ton pseudo Setlist.fm" />
-            <button type="submit" className="sl-btn sl-btn-ink" disabled={profile.loading}>
-              {profile.loading ? <Spinner /> : null} {profile.loaded ? 'Recharger' : 'Charger mes concerts'}
+          <form onSubmit={(e) => { e.preventDefault(); loadProfile(); }} className="flex gap-2">
+            <input className="sl-input min-w-0 flex-1" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Ton pseudo Setlist.fm" />
+            <button type="submit" className="sl-btn sl-btn-ink shrink-0 max-lg:!px-3" disabled={profile.loading}>
+              {profile.loading ? <Spinner /> : null} {profile.loaded ? 'Recharger' : <><span className="lg:hidden">Charger</span><span className="hidden lg:inline">Charger mes concerts</span></>}
             </button>
           </form>
           {profile.partial && (
@@ -175,25 +190,30 @@ export default function SourcePast({ onAdd, onRemove, has, profile, onLoadProfil
             </p>
           )}
 
+          {afterForm}
+
           {profile.loaded && (
-            <>
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+            <div className={hideListOnMobile ? 'hidden lg:block' : ''}>
+              <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:mt-4 lg:grid-cols-[1fr_auto_auto_auto]">
                 <input className="sl-input" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={`Filtrer ${filtered.length}/${profile.pastItems.length} concerts (artiste, lieu, date)`} />
-                <input type="date" className="sl-input sm:w-40" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Du" />
-                <input type="date" className="sl-input sm:w-40" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Au" />
-                <button className="sl-btn sl-btn-gold" onClick={addAll} disabled={!filtered.length}>Tout ajouter ({filtered.length})</button>
+                <div className="flex lg:hidden">
+                  <button type="button" className={`sl-btn sl-btn-sm !shadow-none ${showRange || from || to ? 'sl-btn-ink' : 'sl-btn-line'}`} aria-expanded={showRange} onClick={() => setShowRange((v) => !v)}>Période</button>
+                </div>
+                <input type="date" className={`sl-input min-w-0 lg:w-40 ${showRange ? '' : 'max-lg:hidden'} max-lg:col-span-2`} value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Du" />
+                <input type="date" className={`sl-input min-w-0 lg:w-40 ${showRange ? '' : 'max-lg:hidden'} max-lg:col-span-2`} value={to} onChange={(e) => setTo(e.target.value)} aria-label="Au" />
+                <button className="sl-btn sl-btn-gold sl-m-link max-lg:col-span-2 max-lg:justify-self-end max-lg:!py-0" onClick={addAll} disabled={!filtered.length}>Tout ajouter ({filtered.length})</button>
               </div>
-              <p className="sl-label mt-2">Astuce : choisis une plage de dates pour ajouter d’un coup tous les concerts d’un festival.</p>
+              <p className="sl-label mt-2 hidden lg:block">Astuce : choisis une plage de dates pour ajouter d’un coup tous les concerts d’un festival.</p>
               <div className="sl-card mt-3 overflow-hidden">
                 {!filtered.length ? <Empty title="Aucun concert" text="Change les filtres ou recharge le profil." /> : (
-                  <div className="sl-scroll max-h-[520px] overflow-y-auto">
+                  <div className="sl-scroll lg:max-h-[520px] lg:overflow-y-auto">
                     {filtered.map((it) => (
-                      <PickRow key={it.uid} title={it.artist} sub={`${fmtDate(it.eventDate)} · ${it.sub}`} meta={meta(it)} added={has(it.uid)} onClick={() => toggle(it)} />
+                      <PickRow key={it.uid} title={it.artist} sub={`${fmtDate(it.eventDate)} · ${it.sub}`} date={parseDate(it.eventDate)} place={it.sub} meta={meta(it)} added={has(it.uid)} onClick={() => toggle(it)} />
                     ))}
                   </div>
                 )}
               </div>
-            </>
+            </div>
           )}
         </div>
       )}

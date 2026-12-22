@@ -9,20 +9,21 @@ export function Groove({ className = '' }: { className?: string }) {
   );
 }
 
-// Cadre de page « sticker » : carte blanche cernée de noir, titre aux lettres découpées comme le logo
-export function Frame({ kicker, title, children, hero, compact = false }: { kicker: string; title: string; children: ReactNode; hero?: ReactNode; compact?: boolean }) {
+// Cadre de page « sticker » : carte blanche cernée de noir, titre aux lettres découpées comme le logo.
+// Sur téléphone, pas de grand cadre : un titre simple, puis le contenu.
+export function Frame({ kicker, title, children, hero, compact = false, noMobileTitle = false }: { kicker: string; title: string; children: ReactNode; hero?: ReactNode; compact?: boolean; noMobileTitle?: boolean }) {
   return (
-    <main className="mx-auto max-w-[92rem] p-2 pb-4 md:p-8">
-      <div className="overflow-hidden rounded-[22px] border-[3px] border-[var(--sl-ink)] bg-[var(--sl-paper)] shadow-[5px_5px_0_var(--sl-ink)] md:shadow-[7px_7px_0_var(--sl-ink)]">
-        <header className={`relative overflow-hidden border-b-[3px] border-[var(--sl-ink)] bg-[var(--sl-paper)] ${compact ? 'px-5 py-6 md:px-10 md:py-8' : 'px-6 py-9 md:px-12 md:py-12'}`}>
-          <Groove className="pointer-events-none absolute -right-14 -top-14 h-64 w-64 text-[var(--sl-ink)] opacity-[0.08]" />
+    <main className="mx-auto max-w-[92rem] p-3 pb-4 lg:p-8">
+      <div className="lg:overflow-hidden lg:rounded-[22px] lg:border-[3px] lg:border-[var(--sl-ink)] lg:bg-[var(--sl-paper)] lg:shadow-[7px_7px_0_var(--sl-ink)]">
+        <header className={`relative mb-3 lg:mb-0 lg:overflow-hidden lg:border-b-[3px] lg:border-[var(--sl-ink)] lg:bg-[var(--sl-paper)] ${noMobileTitle ? 'hidden lg:block' : ''} ${compact ? 'lg:px-10 lg:py-8' : 'lg:px-12 lg:py-12'}`}>
+          <Groove className="pointer-events-none absolute -right-14 -top-14 hidden h-64 w-64 text-[var(--sl-ink)] opacity-[0.08] lg:block" />
           <div className="relative z-10">
-            <span className="inline-block rounded-full border-2 border-[var(--sl-ink)] bg-[var(--sl-gold)] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] md:text-[11px]">{kicker}</span>
-            <h1 className={`sl-display sl-outline mt-3 break-words leading-[1.02] ${compact ? 'text-4xl md:text-6xl' : 'text-[2.6rem] md:text-7xl'}`}>{title}</h1>
-            {hero}
+            <span className="hidden rounded-full border-2 border-[var(--sl-ink)] bg-[var(--sl-gold)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] lg:inline-block">{kicker}</span>
+            <h1 className={`sl-display sl-outline sl-frame-title break-words text-[23px] leading-[1.1] lg:mt-3 lg:leading-none ${compact ? 'lg:text-6xl' : 'lg:text-7xl'}`}>{title}</h1>
+            {hero && <div className="hidden lg:block">{hero}</div>}
           </div>
         </header>
-        <div className={compact ? 'p-2 sm:p-4 md:p-6' : 'p-4 md:p-10'}>{children}</div>
+        <div className={compact ? 'lg:p-6' : 'lg:p-10'}>{children}</div>
       </div>
     </main>
   );
@@ -54,18 +55,25 @@ export function Empty({ title, text }: { title: string; text?: string }) {
 }
 
 // Ligne cliquable « + / ✓ » utilisée par les listes de concerts et d'artistes
-export function PickRow({ title, sub, meta, added, onClick }: { title: string; sub?: string; meta?: string; added: boolean; onClick: () => void }) {
+export function PickRow({ title, sub, meta, added, onClick, date, place }: { title: string; sub?: string; meta?: string; added: boolean; onClick: () => void; date?: Date | null; place?: string }) {
   return (
     <div className="sl-row">
+      {date && (
+        <span className="flex w-11 shrink-0 flex-col items-center leading-[1.05] lg:hidden" aria-hidden="true">
+          <span className="text-lg font-black">{String(date.getDate()).padStart(2, '0')}</span>
+          <span className="whitespace-nowrap text-[9.5px] font-bold uppercase text-[var(--sl-muted)]">{date.toLocaleDateString('fr-FR', { month: 'short' })} {String(date.getFullYear()).slice(2)}</span>
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{title}</p>
-        {sub && <p className="truncate text-xs text-[var(--sl-muted)]">{sub}</p>}
+        {sub && <p className={`truncate text-xs text-[var(--sl-muted)] ${date ? 'hidden lg:block' : ''}`}>{sub}</p>}
+        {date && <p className="truncate text-xs text-[var(--sl-muted)] lg:hidden">{place}</p>}
       </div>
       {meta && <span className="sl-mono hidden shrink-0 text-[10px] uppercase tracking-wide text-[var(--sl-muted)] sm:block">{meta}</span>}
       <button
         onClick={onClick}
         aria-label={added ? 'Retirer' : 'Ajouter'}
-        className={`sl-btn sl-btn-sm shrink-0 ${added ? 'sl-btn-forest' : 'sl-btn-line'}`}
+        className={`sl-btn sl-btn-sm sl-m-round shrink-0 ${added ? 'sl-btn-forest' : 'sl-btn-line'}`}
       >
         {added ? '✓' : '+'}
       </button>

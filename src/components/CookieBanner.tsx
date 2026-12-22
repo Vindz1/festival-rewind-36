@@ -19,7 +19,7 @@ export function CookieBanner() {
   const choose = (v: 'granted' | 'denied') => { setConsent(v); setOpen(false); };
 
   return (
-    <div role="dialog" aria-label="Cookies" className="sl-scope fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-2xl rounded-[18px] border-[3px] border-[var(--sl-gold)] bg-[var(--sl-ink)] p-4 text-[var(--sl-paper)] shadow-2xl md:bottom-5">
+    <div role="dialog" aria-label="Cookies" className="sl-scope fixed inset-x-3 bottom-[calc(var(--sl-tabbar)+12px)] z-[60] mx-auto max-w-2xl rounded-[18px] border-[3px] border-[var(--sl-gold)] bg-[var(--sl-ink)] p-4 text-[var(--sl-paper)] shadow-2xl lg:bottom-5">
       <p className="text-sm leading-relaxed">
         Setlive mesure son audience avec Google Analytics (adresse IP anonymisée), <strong>uniquement si tu es d’accord</strong>. Aucun autre traceur, aucune publicité.{' '}
         <Link to="/legal" className="underline">En savoir plus</Link>

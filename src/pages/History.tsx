@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Trash2, X } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Empty, FaceTitle, Frame, Spinner } from '@/components/vinyl/Ui';
@@ -193,20 +193,36 @@ export default function History() {
   // Bouton « Ouvrir » (liste conservée) ou mention (export fait avant que la liste soit enregistrée)
   const OpenToggle = ({ k, has, onOpen }: { k: string; has: boolean; onOpen: () => void }) =>
     has ? (
-      <button className="sl-btn sl-btn-line sl-btn-sm shrink-0" onClick={onOpen} aria-expanded={openKey === k}>
-        {openKey === k ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />} {openKey === k ? 'Fermer' : 'Ouvrir'}
+      <button className="sl-btn sl-btn-line sl-btn-sm sl-m-link sl-tap-open shrink-0" onClick={onOpen} aria-expanded={openKey === k} aria-label={openKey === k ? 'Fermer' : 'Ouvrir'}>
+        <span className="hidden lg:inline-flex">{openKey === k ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}</span>
+        <span className="hidden lg:inline">{openKey === k ? 'Fermer' : 'Ouvrir'}</span>
+        <ChevronRight className="h-5 w-5 lg:hidden" />
       </button>
     ) : (
       <span className="sl-mono hidden shrink-0 text-[10px] uppercase tracking-wide text-[var(--sl-muted)] sm:block" title="Cette playlist a été créée avant l’enregistrement des listes de titres">liste non conservée</span>
     );
 
   // Détail d'une playlist ouverte (appelée comme une fonction, pas comme un composant : l'état « Copié ! » n'est pas réinitialisé)
-  const renderDetail = (k: string, title: string) => {
+  const renderDetail = (k: string, title: string, sub: string) => {
     if (openKey !== k) return null;
     const t = tracksMap[k];
-    if (t) return <PlaylistDetail title={title} tracks={t} canFiles={isPremium} />;
-    if (k in tracksMap) return null;
-    return <div className="flex justify-center border-t border-[var(--sl-groove)] bg-[var(--sl-paper-dim)] py-6"><Spinner className="h-5 w-5" /></div>;
+    if (!t && k in tracksMap) return null;
+    return (
+      <div className="sl-sheet">
+        <button type="button" className="sl-sheet-backdrop" aria-label="Fermer le panneau" onClick={() => setOpenKey(null)} />
+        <div className="sl-sheet-panel">
+          <div className="sl-sheet-head">
+            <span className="min-w-0">
+              <span className="block truncate text-[17px] font-black">{title}</span>
+              <span className="block text-xs text-[var(--sl-muted)]">{sub}</span>
+            </span>
+            <button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center" aria-label="Fermer" onClick={() => setOpenKey(null)}><X className="h-6 w-6" /></button>
+          </div>
+          {t ? <PlaylistDetail title={title} tracks={t} canFiles={isPremium} />
+            : <div className="flex justify-center border-t border-[var(--sl-groove)] bg-[var(--sl-paper-dim)] py-6"><Spinner className="h-5 w-5" /></div>}
+        </div>
+      </div>
+    );
   };
 
   const MoreButton = ({ kind, shown, total }: { kind: 'p' | 'e' | 'c'; shown: number; total: number }) =>
@@ -235,23 +251,42 @@ export default function History() {
       >
         {loading ? <div className="flex justify-center py-16"><Spinner className="h-6 w-6" /></div> : (
           <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-3 rounded-2xl bg-[var(--sl-ink)] py-2 text-center text-[var(--sl-paper)] lg:hidden">
+              {[
+                [totals.p, totals.p > 1 ? 'playlists' : 'playlist'],
+                [quota.used, quota.used > 1 ? 'exports utilisés' : 'export utilisé'],
+                [isPremium ? '∞' : quota.remaining, isPremium ? 'exports' : quota.remaining > 1 ? 'exports restants' : 'export restant'],
+              ].map(([v, l], i) => (
+                <span key={i} className="flex flex-col">
+                  <span className="text-[22px] font-black text-[var(--sl-gold-bright)]">{v}</span>
+                  <span className="text-[10px] font-bold">{l}</span>
+                </span>
+              ))}
+            </div>
+
+            <div className="hidden gap-3 lg:grid lg:grid-cols-3">
               <Kpi hero label="Playlists générées" value={totals.p} />
               <Kpi label="Exports cette période" value={quota.used} />
               <Kpi label={isPremium ? 'Exports' : 'Exports restants'} value={isPremium ? '∞' : quota.remaining} />
             </div>
 
             {!isPremium && (
-              <div className="sl-card-dim mt-6 flex flex-col gap-3 border-l-4 !border-l-[var(--sl-gold)] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <Link to="/subscription" className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border-[2.5px] border-[var(--sl-ink)] bg-[var(--sl-gold)] px-3.5 py-2.5 text-xs font-extrabold lg:hidden">
+                <span>Premium : exports et historique illimités</span><ChevronRight className="h-4 w-4 shrink-0" />
+              </Link>
+            )}
+
+            {!isPremium && (
+              <div className="sl-card-dim mt-6 hidden flex-col gap-3 border-l-4 !border-l-[var(--sl-gold)] p-4 lg:flex lg:flex-row lg:items-center lg:justify-between">
                 <p className="text-sm">Premium : exports illimités, fichiers .txt/.csv, historique et collection complets.</p>
                 <Link to="/subscription" className="sl-btn sl-btn-gold">Voir les offres</Link>
               </div>
             )}
 
-            <div className="mt-8">
-              <FaceTitle face="Face A" title="Historique" />
+            <div className="mt-3 lg:mt-8">
+              <div className="hidden lg:block"><FaceTitle face="Face A" title="Historique" /></div>
               {/* Onglets sur leur propre ligne : pleine largeur sur mobile, le nombre sous le libellé */}
-              <div className="sl-seg sl-seg-fill mb-5" role="tablist">
+              <div className="sl-seg sl-seg-fill mb-3 max-lg:!rounded-full max-lg:!shadow-none lg:mb-5" role="tablist">
                 {([['playlists', 'Playlists', totals.p], ['exports', 'Exports', totals.e], ['collections', 'Collection', totals.c]] as const).map(([k, label, n]) => (
                   <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
                     <span className="block">{label}</span>
@@ -271,7 +306,7 @@ export default function History() {
                         const k = `p:${p.id}`;
                         return (
                           <div key={p.id} className="border-b border-[var(--sl-groove)] last:border-b-0">
-                            <div className="sl-row !border-b-0">
+                            <div className="sl-row sl-tap !border-b-0">
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">{p.playlist_name}</p>
                                 <p className="truncate text-xs text-[var(--sl-muted)]">
@@ -282,9 +317,9 @@ export default function History() {
                                 ● {p.source_type === 'concert' ? 'Concert passé' : 'À venir'}
                               </span>
                               <OpenToggle k={k} has={has} onOpen={() => openList(k, 'playlists_history', p.id)} />
-                              <button aria-label="Supprimer" className="p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)]" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></button>
+                              <button aria-label="Supprimer" className="sl-tap-above order-first p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)] lg:order-none" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></button>
                             </div>
-                            {has && renderDetail(k, p.playlist_name)}
+                            {has && renderDetail(k, p.playlist_name, `${p.track_count} titres · ${when(p.created_at)}`)}
                           </div>
                         );
                       })}
@@ -314,15 +349,15 @@ export default function History() {
                         const k = `e:${e.id}`;
                         return (
                           <div key={e.id} className="border-b border-[var(--sl-groove)] last:border-b-0">
-                            <div className="sl-row !border-b-0">
+                            <div className="sl-row sl-tap !border-b-0">
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold">{e.playlist_name}</p>
-                                <p className="text-xs text-[var(--sl-muted)]">{when(e.created_at)}</p>
+                                <p className="text-xs text-[var(--sl-muted)]">{when(e.created_at)}<span className="lg:hidden"> · {e.track_count} titres</span></p>
                               </div>
-                              <span className="sl-mono text-[10px] uppercase tracking-wide text-[var(--sl-muted)]">{e.track_count} titres</span>
+                              <span className="sl-mono hidden text-[10px] uppercase tracking-wide text-[var(--sl-muted)] lg:inline">{e.track_count} titres</span>
                               <OpenToggle k={k} has={has} onOpen={() => openList(k, 'playlist_exports', e.id)} />
                             </div>
-                            {has && renderDetail(k, e.playlist_name)}
+                            {has && renderDetail(k, e.playlist_name, `${e.track_count} titres · ${when(e.created_at)}`)}
                           </div>
                         );
                       })}
@@ -348,7 +383,7 @@ export default function History() {
                           const top = items ? [...items].sort((x, y) => Number(y.marche) - Number(x.marche)).slice(0, 10) : [];
                           return (
                             <div key={a.id} className="border-b border-[var(--sl-groove)] last:border-b-0">
-                              <div className="sl-row !border-b-0">
+                              <div className="sl-row sl-tap !border-b-0">
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-semibold">{eur(a.total_value)} · {a.item_count} disques</p>
                                   <p className="truncate text-xs text-[var(--sl-muted)]">{when(a.created_at)}{a.discogs_username ? ` · compte ${a.discogs_username}` : ''}</p>
@@ -358,10 +393,10 @@ export default function History() {
                                     {delta >= 0 ? '+' : ''}{eur(delta)} vs précédente
                                   </span>
                                 )}
-                                <button className="sl-btn sl-btn-line sl-btn-sm shrink-0" onClick={() => toggleAnalysis(a.id)} aria-expanded={openKey === k}>
-                                  {openKey === k ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />} {openKey === k ? 'Fermer' : 'Ouvrir'}
+                                <button className="sl-btn sl-btn-line sl-btn-sm sl-m-link sl-tap-open shrink-0" onClick={() => toggleAnalysis(a.id)} aria-expanded={openKey === k} aria-label={openKey === k ? 'Fermer' : 'Ouvrir'}>
+                                  {openKey === k ? <ChevronUp className="h-3.5 w-3.5 max-lg:h-5 max-lg:w-5" /> : <ChevronDown className="h-3.5 w-3.5 max-lg:h-5 max-lg:w-5" />} <span className="hidden lg:inline">{openKey === k ? 'Fermer' : 'Ouvrir'}</span>
                                 </button>
-                                <button aria-label="Supprimer" className="p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)]" onClick={() => removeAnalysis(a.id)}><Trash2 className="h-4 w-4" /></button>
+                                <button aria-label="Supprimer" className="sl-tap-above order-first p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)] lg:order-none" onClick={() => removeAnalysis(a.id)}><Trash2 className="h-4 w-4" /></button>
                               </div>
 
                               {openKey === k && (
