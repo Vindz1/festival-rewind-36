@@ -1,5 +1,6 @@
 // src/components/studio/Result.tsx — résultat + export
-import { Check, Copy, Crown, Download, ExternalLink, Lock, X } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Copy, Crown, Download, ExternalLink, Info, Lock, X } from 'lucide-react';
 import { FaceTitle } from '@/components/vinyl/Ui';
 import { Access, ItemReport, Source, Track, withLive } from '@/lib/engine';
 
@@ -52,6 +53,8 @@ function NameList({ names }: { names: string[] }) {
 }
 
 export default function Result({ name, tracks, report, preferLive, copied, quotaText, access, onUnlock, onRemoveTrack, onExport, days = [], total, day = null, onDay, bare = false }: Props) {
+  // Téléphone : le détail des setlists devinées est replié derrière une ligne
+  const [showGuess, setShowGuess] = useState(false);
   const hidden = tracks.length - access.visible;
   const counts = (['exact', 'average', 'top'] as Source[]).map((s) => ({ s, n: tracks.filter((t) => t.source === s).length }));
   const artists = new Set(tracks.map((t) => t.artist)).size;
@@ -62,13 +65,13 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
   const topCount = fallback.length - avgCount;
 
   return (
-    <section id="resultat" className={bare ? '' : 'mt-10'}>
-      <FaceTitle face="Face C" title={name} />
+    <section id="resultat" className={`flex flex-col lg:block ${bare ? '' : 'mt-10'}`}>
+      <div className="hidden lg:block"><FaceTitle face="Face C" title={name} /></div>
 
       {days.length > 1 && (
-        <div className="mb-4" data-testid="day-tabs">
-          <p className="sl-label mb-2">Une playlist par jour</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="order-1 mb-2.5 min-w-0 lg:mb-4" data-testid="day-tabs">
+          <p className="sl-label mb-2 hidden lg:block">Une playlist par jour</p>
+          <div className="flex gap-2 overflow-x-auto pb-0.5 lg:flex-wrap lg:pb-0">
             {[{ label: 'Toute l’affiche', value: null as string | null, count: total ?? tracks.length }, ...days.map((d) => ({ label: d.label, value: d.label as string | null, count: d.count }))].map((d) => {
               const on = day === d.value;
               return (
@@ -77,7 +80,7 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
                   type="button"
                   aria-pressed={on}
                   onClick={() => onDay?.(d.value)}
-                  className={`sl-mono rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-widest transition-colors ${on ? 'border-[var(--sl-ink)] bg-[var(--sl-ink)] text-[var(--sl-paper)]' : 'border-[var(--sl-groove)] bg-[var(--sl-paper)] text-[var(--sl-ink)] hover:border-[var(--sl-gold)]'}`}
+                  className={`sl-mono shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-widest transition-colors ${on ? 'border-[var(--sl-ink)] bg-[var(--sl-ink)] text-[var(--sl-paper)]' : 'border-[var(--sl-groove)] bg-[var(--sl-paper)] text-[var(--sl-ink)] hover:border-[var(--sl-gold)]'}`}
                 >
                   {d.label} <span className={on ? 'text-[var(--sl-gold-bright)]' : 'text-[var(--sl-muted)]'}>{d.count}</span>
                 </button>
@@ -87,7 +90,45 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {/* Téléphone : un bandeau, puis les deux étapes côte à côte */}
+      <div className="order-2 flex items-center gap-3 rounded-2xl bg-[var(--sl-ink)] px-4 py-2.5 text-[var(--sl-paper)] lg:hidden" data-testid="result-summary">
+        <span className="text-[34px] font-black leading-none text-[var(--sl-gold-bright)]">{tracks.length}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-extrabold">{name}</span>
+          <span className="block text-xs text-[var(--sl-groove)]">
+            {tracks.length > 1 ? 'titres' : 'titre'} · {plural(artists, 'artiste')} · {fallback.length ? `${fallback.length} setlist${fallback.length > 1 ? 's' : ''} devinée${fallback.length > 1 ? 's' : ''}` : 'setlists exactes'}
+          </span>
+        </span>
+      </div>
+
+      <div className="order-3 mt-3 lg:hidden" data-testid="result-actions">
+        <div className="grid grid-cols-2 gap-2.5">
+          <button className="flex h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-[2.5px] border-[var(--sl-ink)] bg-[var(--sl-gold)] shadow-[3px_3px_0_var(--sl-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0_var(--sl-ink)]" onClick={() => onExport('copy')}>
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.08em]">Étape A</span>
+            <span className="flex items-center gap-1.5 text-[15px] font-black">
+              {copied ? <Check className="h-4 w-4" /> : !access.canCopy ? <Lock className="h-4 w-4" /> : null}
+              {copied ? 'Copié !' : 'Copier la liste'}
+            </span>
+          </button>
+          <a className="flex h-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-[2.5px] border-[var(--sl-ink)] bg-[var(--sl-paper)] shadow-[3px_3px_0_var(--sl-ink)]" href="https://www.tunemymusic.com/fr/transfer" target="_blank" rel="noreferrer">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.08em]">Étape B</span>
+            <span className="text-[15px] font-black">TuneMyMusic ↗</span>
+          </a>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <p className="min-w-0 text-[11px] leading-snug text-[var(--sl-muted)]">Dans TuneMyMusic : source « Texte ».</p>
+          <div className="flex shrink-0 gap-1.5">
+            {(['txt', 'csv'] as const).map((k) => (
+              <button key={k} onClick={() => onExport(k)} className="flex h-9 items-center gap-1 rounded-full border-2 border-[var(--sl-ink)] bg-[var(--sl-paper)] px-3 text-[11px] font-extrabold">
+                {access.canFiles ? <Download className="h-3 w-3" /> : <Crown className="h-3 w-3 text-[var(--sl-gold)]" />} .{k}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-1.5 text-[11px] leading-snug text-[var(--sl-muted)]">{quotaText}</p>
+      </div>
+
+      <div className="hidden grid-cols-2 gap-3 md:grid-cols-4 lg:grid">
         <div className="rounded-lg border-l-4 border-[var(--sl-gold)] bg-[var(--sl-ink)] p-4 text-[var(--sl-paper)]">
           <p className="sl-mono text-[10px] uppercase tracking-[0.2em] text-[var(--sl-gold-bright)]">Morceaux</p>
           <p className="sl-display mt-1 text-4xl">{tracks.length}</p>
@@ -105,7 +146,7 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
       </div>
 
       {(empty.length > 0 || limited.length > 0 || fallback.length > 0) && (
-        <div className="mt-4 space-y-2">
+        <div className="order-4 mt-2.5 space-y-2 lg:mt-4">
           {empty.length > 0 && (
             <div className="rounded-r-lg border-l-4 border-[var(--sl-wine)] bg-[var(--sl-paper-dim)] p-3 text-xs" data-testid="msg-empty">
               <strong className="text-[var(--sl-wine)]">Aucun titre trouvé pour {plural(empty.length, 'groupe')} :</strong>{' '}
@@ -119,7 +160,12 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
             </div>
           )}
           {fallback.length > 0 && (
-            <div className="rounded-r-lg border-l-4 border-[var(--sl-gold)] bg-[var(--sl-paper-dim)] p-3 text-xs" data-testid="msg-fallback">
+            <button type="button" className="flex w-full items-center gap-2 rounded-xl border-2 border-[var(--sl-ink)] bg-[var(--sl-paper-dim)] px-3 py-2 text-left text-xs font-bold lg:hidden" aria-expanded={showGuess} onClick={() => setShowGuess((v) => !v)}>
+              <Info className="h-4 w-4 shrink-0" /> Setlist devinée pour {plural(fallback.length, 'groupe')} · {showGuess ? 'masquer' : 'voir'}
+            </button>
+          )}
+          {fallback.length > 0 && (
+            <div className={`rounded-r-lg border-l-4 border-[var(--sl-gold)] bg-[var(--sl-paper-dim)] p-3 text-xs ${showGuess ? '' : 'max-lg:hidden'}`} data-testid="msg-fallback">
               <strong>Setlist devinée pour {plural(fallback.length, 'groupe')}</strong>
               {' '}({[
                 avgCount ? `${avgCount} d’après leurs derniers concerts` : '',
@@ -131,7 +177,7 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="order-5 mt-6 hidden gap-4 md:grid-cols-2 lg:grid">
         <div className="sl-card-dim p-5">
           <p className="sl-label mb-1">1 · Récupérer la liste</p>
           <p className="mb-4 text-xs text-[var(--sl-muted)]">{quotaText}</p>
@@ -154,10 +200,10 @@ export default function Result({ name, tracks, report, preferLive, copied, quota
         </div>
       </div>
 
-      <div className="sl-card mt-6 overflow-hidden">
-        <div className="sl-scroll max-h-[480px] overflow-y-auto">
+      <div className="sl-card order-6 mt-2.5 overflow-hidden lg:mt-6">
+        <div className="sl-scroll lg:max-h-[480px] lg:overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-[var(--sl-ink)] text-[var(--sl-paper)]">
+            <thead className="hidden bg-[var(--sl-ink)] text-[var(--sl-paper)] lg:sticky lg:top-0 lg:table-header-group">
               <tr className="sl-mono text-[10px] uppercase tracking-[0.15em]">
                 <th className="w-10 px-3 py-2 text-right">#</th>
                 <th className="px-3 py-2 text-left">Titre</th>

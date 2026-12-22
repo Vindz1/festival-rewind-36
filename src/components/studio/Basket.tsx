@@ -1,4 +1,5 @@
 // src/components/studio/Basket.tsx — la sélection et les options (étape « Ma playlist » du Studio)
+import { useState } from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { Empty, FaceTitle, Spinner } from '@/components/vinyl/Ui';
 import { BULK_SECONDS_PER_ARTIST, BULK_THRESHOLD, SONGS_CAP, StudioItem, WEIGHT_LABELS, Weight, daysOf, estimateSongs, fmtDate, isGuessed, nextWeight, songsFor } from '@/lib/engine';
@@ -20,6 +21,8 @@ interface Props {
   progress: string;
   /** Sans cadre ni titre : le volet du Studio fournit déjà les siens. */
   bare?: boolean;
+  /** Téléphone : retour au choix des concerts (bouton « + Ajouter »). */
+  onBrowse?: () => void;
 }
 
 const ORIGIN = { past: 'Passé', future: 'À venir', festival: 'Festival' } as const;
@@ -36,18 +39,18 @@ function Gauge({ weight, count, onClick }: { weight?: Weight; count: number; onC
     <button
       type="button"
       onClick={onClick}
-      className="flex shrink-0 items-center gap-1 rounded px-1 py-1 transition-colors hover:bg-[var(--sl-paper-dim)]"
+      className="sl-gauge flex shrink-0 items-center gap-1 rounded px-1 py-1 transition-colors hover:bg-[var(--sl-paper-dim)]"
       aria-label={`${label}. Cliquer pour changer la dose de titres`}
       title={`${label} · clique pour changer`}
       data-testid="gauge"
       data-weight={w}
     >
-      <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+      <span className="hidden h-3.5 items-end gap-[2px] lg:flex" aria-hidden="true">
         {[1, 2, 3].map((b) => (
           <span key={b} className="w-[3px] rounded-sm transition-colors" style={{ height: `${34 + (b - 1) * 33}%`, background: b <= w ? 'var(--sl-gold)' : 'var(--sl-groove)' }} />
         ))}
       </span>
-      <span className="sl-mono w-4 text-left text-[10px] tabular-nums text-[var(--sl-muted)]">{count}</span>
+      <span className="sl-gauge-count sl-mono w-4 text-left text-[10px] tabular-nums text-[var(--sl-muted)]">{count}</span>
     </button>
   );
 }
@@ -59,6 +62,8 @@ function fitBase(items: StudioItem[]): number {
 }
 
 export default function Basket(p: Props) {
+  // Téléphone : les flèches n'apparaissent qu'en mode « Réorganiser »
+  const [reorder, setReorder] = useState(false);
   // Le curseur ne sert que pour les setlists devinées : artistes seuls (concerts à venir, festival) ou concerts sans setlist
   const guessedItems = p.items.filter(isGuessed);
   const needsSlider = guessedItems.length > 0;
@@ -84,7 +89,18 @@ export default function Basket(p: Props) {
       {(() => {
         const clear = p.items.length ? <button onClick={p.onClear} className="sl-mono text-[10px] uppercase tracking-widest text-[var(--sl-muted)] underline hover:text-[var(--sl-wine)]">Vider</button> : undefined;
         return p.bare
-          ? <div className="mb-2 flex items-center justify-between gap-3"><span className="sl-label">{p.items.length} élément{p.items.length > 1 ? 's' : ''}</span>{clear}</div>
+          ? (
+            <div className="mb-2 flex items-center justify-between gap-4">
+              <span className="sl-label hidden lg:inline">{p.items.length} élément{p.items.length > 1 ? 's' : ''}</span>
+              {p.items.length > 0 && (
+                <>
+                  <button type="button" onClick={p.onBrowse} className="mr-auto py-1 text-[13px] font-extrabold lg:hidden">+ Ajouter</button>
+                  {p.items.length > 1 && <button type="button" onClick={() => setReorder((v) => !v)} aria-pressed={reorder} className="py-1 text-[13px] font-bold underline lg:hidden">{reorder ? 'Terminé' : 'Réorganiser'}</button>}
+                </>
+              )}
+              {clear}
+            </div>
+          )
           : <FaceTitle face="Face B" title="Ma playlist" right={clear} />;
       })()}
 
@@ -92,7 +108,7 @@ export default function Basket(p: Props) {
         {!p.items.length ? (
           <Empty title="Rien pour l’instant" text="Ajoute des concerts ou des artistes avec le bouton « + »." />
         ) : (
-          <div className="sl-scroll max-h-[340px] overflow-y-auto">
+          <div className="sl-scroll lg:max-h-[340px] lg:overflow-y-auto">
             {p.items.map((it, i) => (
               <div key={it.uid} className="sl-row !gap-2">
                 <span className="sl-mono hidden w-6 shrink-0 text-right text-[10px] text-[var(--sl-muted)] sm:inline">{i + 1}</span>
@@ -107,30 +123,30 @@ export default function Basket(p: Props) {
                 {isGuessed(it) && (
                   <Gauge weight={it.weight} count={songsFor(it.weight, p.topCount)} onClick={() => p.onWeight(it.uid, nextWeight(it.weight))} />
                 )}
-                <button aria-label="Monter" className="p-1 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] disabled:opacity-30" disabled={i === 0} onClick={() => p.onMove(i, -1)}><ArrowUp className="h-4 w-4" /></button>
-                <button aria-label="Descendre" className="p-1 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] disabled:opacity-30" disabled={i === p.items.length - 1} onClick={() => p.onMove(i, 1)}><ArrowDown className="h-4 w-4" /></button>
-                <button aria-label="Retirer" className="p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)]" onClick={() => p.onRemove(it.uid)}><X className="h-4 w-4" /></button>
+                <button aria-label="Monter" className={`${reorder ? '' : 'max-lg:hidden'} p-1.5 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] disabled:opacity-30 lg:p-1`} disabled={i === 0} onClick={() => p.onMove(i, -1)}><ArrowUp className="h-4 w-4" /></button>
+                <button aria-label="Descendre" className={`${reorder ? '' : 'max-lg:hidden'} p-1.5 text-[var(--sl-muted)] hover:text-[var(--sl-ink)] disabled:opacity-30 lg:p-1`} disabled={i === p.items.length - 1} onClick={() => p.onMove(i, 1)}><ArrowDown className="h-4 w-4" /></button>
+                <button aria-label="Retirer" className="p-2 lg:p-1 text-[var(--sl-muted)] hover:text-[var(--sl-wine)]" onClick={() => p.onRemove(it.uid)}><X className="h-4 w-4" /></button>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div className="mt-4 space-y-4">
+      <div className="mt-2.5 space-y-2.5 lg:mt-4 lg:space-y-4">
         <div>
           <label className="sl-label mb-1 block">Nom de la playlist</label>
-          <input className="sl-input" value={p.name} onChange={(e) => p.setName(e.target.value)} placeholder="Automatique si vide" />
+          <input className="sl-input" aria-label="Nom de la playlist" value={p.name} onChange={(e) => p.setName(e.target.value)} placeholder="Automatique si vide" />
         </div>
         {needsSlider && (
-          <div className="rounded-lg border border-[var(--sl-groove)] bg-[var(--sl-paper)] p-4" data-testid="songs-slider">
-            <div className="flex items-end justify-between gap-3">
+          <div className="rounded-lg border border-[var(--sl-groove)] bg-[var(--sl-paper)] px-3.5 py-2.5 lg:p-4" data-testid="songs-slider">
+            <div className="flex items-center justify-between gap-3 lg:items-end">
               <div>
-                <p className="sl-label">Titres par groupe</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-[var(--sl-muted)]">
+                <p className="sl-label">Titres par groupe<span className="lg:hidden"> à venir</span></p>
+                <p className="mt-0.5 hidden lg:block text-[11px] leading-snug text-[var(--sl-muted)]">
                   Pour les concerts à venir (setlist devinée) : on garde les titres les plus probables. La petite jauge à côté de chaque groupe en met moins, ou le double.
                 </p>
               </div>
-              <p className="sl-display shrink-0 text-5xl leading-none text-[var(--sl-ink)]">{p.topCount}</p>
+              <p className="sl-display shrink-0 text-3xl leading-none lg:text-5xl text-[var(--sl-ink)]">{p.topCount}</p>
             </div>
             <input
               type="range"
@@ -139,14 +155,14 @@ export default function Basket(p: Props) {
               step={1}
               value={p.topCount}
               onChange={(e) => p.setTopCount(+e.target.value)}
-              className="sl-slider mt-4"
+              className="sl-slider mt-2 lg:mt-4"
               style={{ ['--pct' as any]: `${((p.topCount - SONGS_MIN) / (SONGS_MAX - SONGS_MIN)) * 100}%` }}
               aria-label="Nombre de titres par groupe"
             />
-            <div className="sl-mono mt-1.5 flex justify-between text-[10px] text-[var(--sl-muted)]">
+            <div className="sl-mono mt-1.5 hidden justify-between lg:flex text-[10px] text-[var(--sl-muted)]">
               <span>{SONGS_MIN}</span><span>5</span><span>10</span><span>15</span><span>{SONGS_MAX}</span>
             </div>
-            <p className="mt-3 border-t border-[var(--sl-groove)] pt-2 text-[11px] text-[var(--sl-muted)]">
+            <p className="mt-1.5 border-t border-[var(--sl-groove)] pt-1.5 lg:mt-3 lg:pt-2 text-[11px] text-[var(--sl-muted)]">
               {guessed} artiste(s) à setlist devinée · jusqu’à <strong className="text-[var(--sl-ink)]">{estimate} titres</strong> au total
               {perDay && <> · {days.length} jours, jusqu’à <strong className="text-[var(--sl-ink)]">{busiest!.n}</strong> le {busiest!.day.toLowerCase()}</>}
             </p>
@@ -175,11 +191,14 @@ export default function Basket(p: Props) {
             )}
           </div>
         )}
-        <label className="flex cursor-pointer items-start gap-2 text-xs">
-          <input type="checkbox" checked={p.preferLive} onChange={(e) => p.setPreferLive(e.target.checked)} className="mt-0.5 accent-[var(--sl-gold)]" />
-          <span>Ajouter « (Live) » aux titres de setlist <span className="text-[var(--sl-muted)]">— pour retrouver les versions live sur ta plateforme (expérimental)</span></span>
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--sl-groove)] bg-[var(--sl-paper)] px-3.5 py-2.5 text-xs lg:items-start lg:border-0 lg:bg-transparent lg:p-0">
+          <input type="checkbox" checked={p.preferLive} onChange={(e) => p.setPreferLive(e.target.checked)} className="sl-switch accent-[var(--sl-gold)] max-lg:order-last lg:mt-0.5" />
+          <span className="flex-1 text-[13px] font-bold lg:hidden">Versions « (Live) »</span>
+          <span className="hidden lg:inline">Ajouter « (Live) » aux titres de setlist <span className="text-[var(--sl-muted)]">— pour retrouver les versions live sur ta plateforme (expérimental)</span></span>
         </label>
-        <button className="sl-btn sl-btn-ink w-full !py-4" onClick={p.onGenerate} disabled={p.busy || !p.items.length}>
+        <div className="sl-dock-space lg:hidden" />
+        <div className={`sl-dock sl-noprint ${p.items.length ? '' : 'max-lg:hidden'} lg:space-y-4`}>
+        <button className="sl-btn sl-btn-ink sl-dock-main w-full !py-4" onClick={p.onGenerate} disabled={p.busy || !p.items.length}>
           {p.busy ? <><Spinner /> {p.progress || 'Analyse…'}</> : `Générer la playlist${p.items.length ? ` (${p.items.length})` : ''}`}
         </button>
         {pct !== null && (
@@ -187,6 +206,7 @@ export default function Basket(p: Props) {
             <div className="h-full bg-[var(--sl-gold)] transition-all" style={{ width: `${pct}%` }} />
           </div>
         )}
+        </div>
       </div>
     </section>
   );

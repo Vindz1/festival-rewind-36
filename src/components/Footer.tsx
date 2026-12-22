@@ -6,7 +6,7 @@ import { Wordmark } from '@/components/Header';
 export function Footer() {
   const a = 'hover:text-[var(--sl-gold-bright)]';
   return (
-    <footer className="sl-scope mt-8 border-t-[3px] border-[var(--sl-ink)] bg-[var(--sl-ink)] text-[var(--sl-paper)]">
+    <footer className="sl-scope mt-8 hidden border-t-[3px] border-[var(--sl-ink)] bg-[var(--sl-ink)] text-[var(--sl-paper)] lg:block">
       <div className="mx-auto flex max-w-[92rem] flex-col gap-6 px-6 py-10 md:flex-row md:items-start md:justify-between md:px-12">
         <div className="max-w-md">
           <Wordmark className="h-8" />

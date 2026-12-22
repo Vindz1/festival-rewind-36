@@ -44,12 +44,12 @@ export default function PlaylistDetail({ title, tracks, canFiles }: Props) {
 
   return (
     <div className="border-t border-[var(--sl-groove)] bg-[var(--sl-paper-dim)] p-4" data-testid="playlist-detail">
-      <div className="mb-3 flex flex-wrap gap-2">
-        <button className="sl-btn sl-btn-gold" onClick={() => copy(true)}>
+      <div className="mb-3 grid grid-cols-2 gap-2 lg:flex lg:flex-wrap">
+        <button className="sl-btn sl-btn-gold col-span-2 max-lg:!rounded-full max-lg:!py-3.5" onClick={() => copy(true)}>
           <Copy className="h-3.5 w-3.5" /> Copier et ouvrir TuneMyMusic <ExternalLink className="h-3.5 w-3.5" />
         </button>
-        <button className="sl-btn sl-btn-ink" onClick={() => copy(false)}>
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? 'Copié !' : 'Copier'}
+        <button className="sl-btn sl-btn-ink col-span-2 max-lg:!rounded-full max-lg:!py-3.5" onClick={() => copy(false)}>
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} <span>{copied ? 'Copié !' : <>Copier<span className="lg:hidden"> la liste</span></>}</span>
         </button>
         <button className={`sl-btn sl-btn-line ${canFiles ? '' : 'opacity-60'}`} onClick={() => file('txt')}>
           {canFiles ? <Download className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5 text-[var(--sl-gold)]" />} .txt
@@ -61,7 +61,7 @@ export default function PlaylistDetail({ title, tracks, canFiles }: Props) {
       <p className="mb-3 text-[11px] text-[var(--sl-muted)]">
         Sur TuneMyMusic : choisis « Texte » comme source, colle la liste, puis ta plateforme (Spotify, Deezer, Apple Music…). Recopier cette liste ne consomme pas d’export.
       </p>
-      <ol className="sl-scroll max-h-[360px] overflow-y-auto rounded border border-[var(--sl-groove)] bg-[var(--sl-paper)] text-sm">
+      <ol className="sl-scroll lg:max-h-[360px] lg:overflow-y-auto rounded border border-[var(--sl-groove)] bg-[var(--sl-paper)] text-sm">
         {tracks.map((t, i) => (
           <li key={`${t.artist}-${t.name}-${i}`} className="flex gap-3 border-b border-[var(--sl-groove)] px-3 py-1.5 last:border-b-0">
             <span className="sl-mono w-7 shrink-0 text-right text-[11px] text-[var(--sl-muted)]">{i + 1}</span>

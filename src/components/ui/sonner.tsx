@@ -5,11 +5,14 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
+  // Sur téléphone, les messages s'affichent en haut : en bas, ils cacheraient le menu et le bouton principal
+  const phone = typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 1023.98px)").matches;
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      position={phone ? "top-center" : "bottom-right"}
       toastOptions={{
         classNames: {
           toast:

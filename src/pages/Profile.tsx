@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Crown, History as HistoryIcon, LogOut, User } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { AccountMobile } from '@/components/AccountMobile';
 import { Frame, Spinner } from '@/components/vinyl/Ui';
 import { useAuth } from '@/AuthContext';
 import { checkExportQuota } from '@/lib/subscription';
@@ -48,7 +49,8 @@ export default function Profile() {
     return (
       <div className="sl-page">
         <Header />
-        <div className="mx-auto mt-24 max-w-md px-4 text-center">
+        <AccountMobile />
+        <div className="mx-auto mt-24 hidden max-w-md px-4 text-center lg:block">
           {waited ? (
             <>
               <p className="sl-display text-3xl">Non connecté</p>
@@ -66,6 +68,15 @@ export default function Profile() {
   return (
     <div className="sl-page">
       <Header />
+      <AccountMobile
+        account={{
+          name: displayIdentity(user.email),
+          premium: isPremium,
+          detail: isPremium ? 'Membre Premium' : `Membre gratuit${remaining != null ? ` · ${remaining} export${remaining > 1 ? 's' : ''} restant${remaining > 1 ? 's' : ''}` : ''}`,
+        }}
+        onSignOut={handleSignOut}
+      />
+      <div className="hidden lg:block">
       <Frame kicker="Mon compte" title="Profil">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-6">
@@ -111,6 +122,7 @@ export default function Profile() {
           </div>
         </div>
       </Frame>
+      </div>
       <Footer />
     </div>
   );

@@ -102,3 +102,57 @@
   .sl-page { background: #fff; }
   .sl-card, .sl-btn, .sl-seg { box-shadow: none; }
 }
+
+/* ===== Téléphone et tablette (< 1024px) : menu en bas, une étape par écran. L'ordinateur n'est pas concerné. ===== */
+:root { --sl-tabbar: 0px; }
+@media (max-width: 1023.98px) {
+  :root { --sl-tabbar: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .sl-page { padding-bottom: var(--sl-tabbar); }
+
+  /* Bouton principal de l'écran, posé juste au-dessus du menu */
+  .sl-dock {
+    position: fixed; left: 0; right: 0; bottom: var(--sl-tabbar); z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0; padding: .6rem .875rem;
+    background: var(--sl-paper); border: 0; border-top: 3px solid var(--sl-ink);
+  }
+  .sl-dock .sl-btn.sl-dock-main { flex: 1 1 0; min-width: 0; min-height: 48px; border-radius: 999px; font-size: 13px; }
+  .sl-dock .sl-btn.sl-dock-side { min-height: 48px; border-radius: 999px; padding-left: .85rem; padding-right: .85rem; }
+  .sl-dock .sl-btn { white-space: nowrap; letter-spacing: .03em; }
+  .sl-dock .sl-btn.sl-dock-main:disabled { opacity: 1; background: var(--sl-paper-dim); color: var(--sl-muted); border-style: dashed; border-color: var(--sl-muted); }
+  /* Place laissée en bas de page pour que ce bouton ne cache rien */
+  .sl-dock-space { height: 76px; }
+
+  .sl-frame-title.sl-outline { color: var(--sl-ink); text-shadow: none; }
+
+  .sl-btn.sl-m-link { background: none; border: 0; box-shadow: none; padding: .5rem 0; text-decoration: underline; text-transform: none; font-size: 13px; letter-spacing: 0; color: var(--sl-ink); }
+  .sl-btn.sl-m-link:hover:not(:disabled), .sl-btn.sl-m-link:active:not(:disabled) { background: none; box-shadow: none; transform: none; }
+  .sl-btn.sl-m-round { width: 36px; height: 36px; padding: 0; border-radius: 999px; box-shadow: none; font-size: 17px; }
+  .sl-card-dim.sl-m-flat { background: transparent; border: 0; padding: 0; border-radius: 0; }
+
+  .sl-gauge { min-width: 52px; min-height: 36px; justify-content: center; border: 2px solid var(--sl-ink); border-radius: 999px; background: var(--sl-paper-dim); }
+  .sl-gauge .sl-gauge-count { width: auto; color: var(--sl-ink); font-weight: 800; font-size: 11px; }
+  .sl-gauge .sl-gauge-count::after { content: ' ♪'; }
+
+  input[type='checkbox'].sl-switch {
+    appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 26px; margin: 0; position: relative; cursor: pointer;
+    border: 2px solid var(--sl-ink); border-radius: 999px; background: var(--sl-groove);
+  }
+  input[type='checkbox'].sl-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 999px; background: var(--sl-ink); transition: transform .15s; }
+  input[type='checkbox'].sl-switch:checked { background: var(--sl-gold); }
+  input[type='checkbox'].sl-switch:checked::after { transform: translateX(20px); }
+}
+
+/* Back in Time : sur téléphone, une playlist ouverte monte dans un panneau en bas de l'écran (ailleurs elle se déplie sous sa ligne) */
+.sl-sheet-backdrop, .sl-sheet-head { display: none; }
+@media (max-width: 1023.98px) {
+  .sl-sheet { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; justify-content: flex-end; }
+  .sl-sheet-backdrop { display: block; position: absolute; inset: 0; border: 0; background: rgba(17, 17, 17, .55); }
+  .sl-sheet-panel { position: relative; max-height: 86%; overflow-y: auto; background: var(--sl-paper-dim); border-top: 3px solid var(--sl-ink); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
+  .sl-sheet-head { display: flex; position: sticky; top: 0; z-index: 1; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem .5rem .5rem 1rem; background: var(--sl-paper-dim); }
+  /* toute la ligne ouvre la playlist */
+  .sl-row.sl-tap { position: relative; }
+  .sl-row.sl-tap .sl-tap-open::after { content: ''; position: absolute; inset: 0; }
+  .sl-row.sl-tap .sl-tap-above { position: relative; z-index: 1; }
+}
+/* Titres d'écran du téléphone : la police du sticker (et non l'ancienne police globale des h2) */
+@media (max-width: 1023.98px) { .sl-page h1.sl-display, .sl-page h2.sl-mh { font-family: 'Rubik', system-ui, sans-serif; letter-spacing: -0.01em; } .sl-page h2.sl-mh { font-weight: 900; text-transform: none; } }
