@@ -34,7 +34,7 @@ export function readDeepLink(p: URLSearchParams): DeepLink | null {
 
 /** Nom affiché du site d'où vient le visiteur (bandeau d'accueil) */
 export const PARTNERS: Record<string, { name: string; url: string }> = {
-  skullstv: { name: 'SkullsTV', url: 'https://skullstv.vercel.app/' },
+  skullstv: { name: 'SkullsTV', url: 'https://skullstv.fr/' },
   // ancien nom de SkullsTV : les liens déjà partagés restent accueillis
-  riffotheque: { name: 'SkullsTV', url: 'https://skullstv.vercel.app/' },
+  riffotheque: { name: 'SkullsTV', url: 'https://skullstv.fr/' },
 };
